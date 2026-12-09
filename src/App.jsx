@@ -652,6 +652,7 @@ const diasAte = dt => Math.round((dt - new Date(new Date().setHours(12,0,0,0)))/
 // Cada item do histórico: {dataCom:"12/12/2026", valor:0.3026, pagamento:"30/12/2026", tipo:"DIV"|"JCP"}
 function useAgenda(tickers){
   const [hist,setHist]   = useState({});    // ticker -> lista (null = falhou)
+  const [fund,setFund]   = useState({});    // ticker -> {preco,dy,...}
   const [carregando,setCarregando] = useState(false);
   const pedidos = useRef(new Set());
   const chave = tickers.join(",");
@@ -665,8 +666,9 @@ function useAgenda(tickers){
     const worker = async()=>{
       while(fila.length){
         const t = fila.shift();
-        const h = await fetchPlayInvestDividendos(t);
+        const [h,f] = await Promise.all([fetchPlayInvestDividendos(t), fetchFundamentus(t)]);
         setHist(d=>({...d,[t]:h&&h.length?h:null}));
+        setFund(d=>({...d,[t]:f}));
       }
     };
     await Promise.all([worker(),worker(),worker(),worker()]);
@@ -679,11 +681,13 @@ function useAgenda(tickers){
   const ativos = tickers.map(ticker=>{
     const h = hist[ticker];
     const info = SETORES[ticker] || {nome:ACOES_BASE.find(a=>a.ticker===ticker)?.nome||ticker, seg:[]};
-    if(h===undefined) return {ticker,...info,status:"carregando",eventos:[]};
-    if(h===null)      return {ticker,...info,status:"vazio",eventos:[]};
+    const preco = fund[ticker]?.preco ?? null;
+    const dy    = fund[ticker]?.dy ?? null;
+    if(h===undefined) return {ticker,...info,preco,dy,status:"carregando",eventos:[]};
+    if(h===null)      return {ticker,...info,preco,dy,status:"vazio",eventos:[]};
 
     const eventos = h.map(p=>({
-      ticker, nome:info.nome, seg:info.seg,
+      ticker, nome:info.nome, seg:info.seg, preco:fund[ticker]?.preco ?? null,
       dataCom:p.dataCom, pagamento:p.pagamento, valor:Number(p.valor)||0, tipo:p.tipo||"DIV",
       dtCom:dataBR(p.dataCom), dtPgto:dataBR(p.pagamento),
     })).filter(e=>e.dtCom);
@@ -697,7 +701,7 @@ function useAgenda(tickers){
       .sort((a,b)=>a.dtCom-b.dtCom);
 
     return {
-      ticker, ...info, status:"ok", eventos, futuros,
+      ticker, ...info, preco, dy, status:"ok", eventos, futuros,
       proximo: futuros[0] || null,
       ultimo: eventos.sort((a,b)=>b.dtCom-a.dtCom)[0] || null,
       recorrencia: ultimos12.length,
@@ -753,6 +757,11 @@ function Destaque({ev,onNav}){
       </div>
       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(120px,1fr))",gap:14}}>
         <div>
+          <Lbl>Preço agora</Lbl>
+          <Val size={22}>{ev.preco?`R$ ${fmt(ev.preco)}`:"—"}</Val>
+          {ev.preco&&<div style={{fontSize:11,color:C.sub,marginTop:3}}>rende {fmt(ev.valor/ev.preco*100)}% neste provento</div>}
+        </div>
+        <div>
           <Lbl>Por cota</Lbl>
           <Val size={22} color={C.green}>R$ {fmt(ev.valor)}</Val>
         </div>
@@ -798,7 +807,11 @@ function CardAtivo({a,onClick}){
           {dias===0?"hoje":`${dias}d`}
         </span>}
       </div>
-      <div style={{fontSize:11,color:C.sub,marginBottom:10,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{a.nome}</div>
+      <div style={{fontSize:11,color:C.sub,marginBottom:8,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{a.nome}</div>
+      <div style={{display:"flex",alignItems:"baseline",gap:8,marginBottom:8}}>
+        <span style={{fontSize:17,fontWeight:700}}>{a.preco?`R$ ${fmt(a.preco)}`:"—"}</span>
+        {a.dy!=null&&<span style={{fontSize:11,color:C.yellow}}>DY {fmt(a.dy)}%</span>}
+      </div>
       <SegBadge seg={a.seg}/>
 
       {a.status==="carregando"&&<div style={{fontSize:12,color:C.muted,marginTop:12}}>Carregando…</div>}
@@ -876,7 +889,9 @@ function Dashboard({cadeia,carteira=[],onNav,marketData,gestores={}}){
           <SegBadge seg={a.seg}/>
         </div>
         <div style={{fontSize:12,color:C.muted,marginBottom:18}}>
-          {a.recorrencia} pagamentos nos últimos 12 meses · R$ {fmt(a.pago12m)} por cota no período
+          {a.preco?`Preço agora R$ ${fmt(a.preco)}`:"Preço indisponível"}
+          {a.dy!=null?` · DY ${fmt(a.dy)}%`:""}
+          {` · ${a.recorrencia} pagamentos nos últimos 12 meses · R$ ${fmt(a.pago12m)} por cota no período`}
         </div>
         {a.proximo&&<Destaque ev={a.proximo} onNav={onNav}/>}
         <Card style={{padding:18,marginBottom:16}}>
