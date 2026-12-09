@@ -547,61 +547,84 @@ function LoginScreen({authState,signIn}){
 }
 
 // ─── SIDEBAR ─────────────────────────────────────────────────────────────────
-function Sidebar({active,onNav,mobileOpen,onClose,user,onSignOut,driveStatus,onSave}){
-  const nav=[
-    {id:"dashboard",  label:"Dashboard",   icon:"◆"},
-    {id:"gestores",   label:"Gestores",    icon:"👁"},
-    {id:"frequencia", label:"Frequência",  icon:"📆"},
-    {id:"carteira",   label:"Carteira",    icon:"◉"},
-    {id:"bolaneve",   label:"Bola de Neve",icon:"❄️"},
-    {id:"calendario", label:"Calendário",  icon:"📅"},
-    {id:"config",     label:"Config",      icon:"⚙️"},
-  ];
+// ─── CASCA DO APP (barra de cima, menu lateral) ───────────────────────────────
+const NAV_GRUPOS = [
+  {titulo:"Painel",     itens:[{id:"dashboard",label:"Painel",icon:"◆"}]},
+  {titulo:"Ativos",     itens:[
+    {id:"gestores",   label:"Gestores",   icon:"👁"},
+    {id:"carteira",   label:"Carteira",   icon:"◉"},
+    {id:"frequencia", label:"Frequência", icon:"📆"},
+    {id:"calendario", label:"Calendário", icon:"📅"},
+  ]},
+  {titulo:"Ferramentas",itens:[
+    {id:"bolaneve", label:"Bola de Neve", icon:"❄️"},
+    {id:"config",   label:"Config",       icon:"⚙️"},
+  ]},
+];
+
+function Sidebar({active,onNav,mobileOpen,onClose,user,onSignOut,driveStatus,onSave,flutuante}){
   return(
     <>
       {mobileOpen&&<div onClick={onClose} style={{position:"fixed",inset:0,background:"#00000080",zIndex:40}}/>}
       <div className="sidebar" style={{
-        position:"fixed",top:0,left:0,height:"100vh",width:215,
-        background:C.surface,borderRight:`1px solid ${C.border}`,
-        display:"flex",flexDirection:"column",zIndex:50,transition:"transform .25s",
+        ...(flutuante
+          ? {position:"fixed",top:0,left:0,height:"100vh",zIndex:50,transition:"transform .25s",background:C.surface}
+          : {position:"sticky",top:0,alignSelf:"flex-start",height:"calc(100vh - 24px)",background:"transparent"}),
+        width:236,display:"flex",flexDirection:"column",padding:"14px 12px",flexShrink:0,
       }}>
-        <div style={{padding:"22px 18px 16px"}}>
-          <div style={{fontSize:18,fontWeight:700,color:C.green}}>☀️ Bom Dia</div>
-          <div style={{fontSize:10,color:C.muted,marginTop:2}}>com Dividendos · B3</div>
-        </div>
-        <nav style={{flex:1,padding:"0 10px",overflowY:"auto"}}>
-          {nav.map(n=>{
-            const on=active===n.id;
-            return(
-              <button key={n.id} onClick={()=>onNav(n.id)} style={{
-                width:"100%",display:"flex",alignItems:"center",gap:10,padding:"10px 12px",
-                borderRadius:10,border:"none",background:on?C.greenBg:"transparent",
-                color:on?C.green:C.sub,fontWeight:on?600:400,fontSize:13,marginBottom:2,
-                textAlign:"left",
-              }}>
-                <span style={{fontSize:15,width:20,textAlign:"center"}}>{n.icon}</span>
-                {n.label}
-              </button>
-            );
-          })}
+        <nav style={{flex:1,overflowY:"auto"}}>
+          {NAV_GRUPOS.map(g=>(
+            <div key={g.titulo} style={{marginBottom:18}}>
+              <div style={{fontSize:10,fontWeight:700,color:C.muted,letterSpacing:.8,padding:"0 10px 8px"}}>
+                {g.titulo.toUpperCase()}
+              </div>
+              {g.itens.map(n=>{
+                const on=active===n.id;
+                return(
+                  <button key={n.id} onClick={()=>onNav(n.id)} style={{
+                    width:"100%",display:"flex",alignItems:"center",gap:11,padding:"9px 10px",
+                    borderRadius:12,border:"none",marginBottom:3,textAlign:"left",fontSize:13,
+                    background:on?C.blue:"transparent", color:on?"#06121F":C.sub, fontWeight:on?700:500,
+                    boxShadow:on?`0 6px 18px ${C.blue}40`:"none",
+                  }}>
+                    <span style={{
+                      width:26,height:26,borderRadius:8,display:"flex",alignItems:"center",justifyContent:"center",
+                      fontSize:13,background:on?"#FFFFFF2E":C.card,border:`1px solid ${on?"transparent":C.border}`,
+                    }}>{n.icon}</span>
+                    {n.label}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </nav>
-        <div style={{padding:"14px 16px",borderTop:`1px solid ${C.border}`}}>
+
+        <div style={{padding:"0 10px 10px"}}>
+          <div style={{fontSize:10,fontWeight:700,color:C.muted,letterSpacing:.8,marginBottom:8}}>DADOS</div>
+          <div style={{fontSize:11,color:C.muted,lineHeight:1.9}}>
+            <div>Proventos · PlayInvest</div>
+            <div>Insiders · Fundamentus</div>
+            <div>Backup · Google Drive</div>
+          </div>
+        </div>
+
+        <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:14,padding:12}}>
           <button onClick={onSave} style={{
-            width:"100%",padding:"9px",borderRadius:10,border:`1px solid ${C.border}`,
+            width:"100%",padding:"8px",borderRadius:10,border:`1px solid ${C.border}`,
             background:"transparent",color:driveStatus==="saved"?C.green:driveStatus==="error"?C.red:C.sub,fontSize:12,
             display:"flex",alignItems:"center",justifyContent:"center",gap:6,marginBottom:10,
           }}>
             {driveStatus==="saving"?<><Spinner/> Salvando...</>:driveStatus==="saved"?"✓ Salvo":driveStatus==="error"?"⚠ Erro — tentar de novo":"💾 Salvar no Drive"}
           </button>
           {user&&(
-            <div style={{display:"flex",alignItems:"center",gap:10}}>
-              {user.picture?<img src={user.picture} style={{width:30,height:30,borderRadius:"50%"}} alt=""/>
-                :<div style={{width:30,height:30,borderRadius:"50%",background:C.green,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:700,color:C.bg}}>{user.name?.[0]}</div>}
+            <div style={{display:"flex",alignItems:"center",gap:9}}>
+              {user.picture?<img src={user.picture} style={{width:28,height:28,borderRadius:"50%"}} alt=""/>
+                :<div style={{width:28,height:28,borderRadius:"50%",background:C.blue,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:700,color:C.bg}}>{user.name?.[0]}</div>}
               <div style={{flex:1,minWidth:0}}>
                 <div style={{fontSize:11,fontWeight:600,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{user.name}</div>
                 <div style={{fontSize:10,color:C.muted,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{user.email}</div>
               </div>
-              <button onClick={onSignOut} style={{background:"none",border:"none",color:C.muted,fontSize:16,padding:4}}>⏻</button>
+              <button onClick={onSignOut} title="Sair" style={{background:"none",border:"none",color:C.muted,fontSize:15,padding:4}}>⏻</button>
             </div>
           )}
         </div>
@@ -610,15 +633,48 @@ function Sidebar({active,onNav,mobileOpen,onClose,user,onSignOut,driveStatus,onS
   );
 }
 
-function Topbar({onMenu}){
+function TopBar({onMenu,mobile,busca,setBusca,aReceber,user}){
   return(
-    <div style={{height:52,display:"flex",alignItems:"center",padding:"0 16px",borderBottom:`1px solid ${C.border}`,background:C.surface,position:"sticky",top:0,zIndex:30}}>
-      <button onClick={onMenu} style={{background:"none",border:"none",color:C.text,fontSize:20,marginRight:14}}>☰</button>
-      <span style={{fontWeight:700,color:C.green}}>☀️ Bom Dia</span>
+    <div style={{
+      display:"flex",alignItems:"center",gap:14,padding:mobile?"12px 14px":"14px 20px",
+      borderBottom:`1px solid ${C.border}`,
+    }}>
+      {mobile&&<button onClick={onMenu} style={{background:"none",border:"none",color:C.text,fontSize:20}}>☰</button>}
+      <div style={{display:"flex",alignItems:"center",gap:9,flexShrink:0}}>
+        <span style={{fontSize:19}}>☀️</span>
+        {!mobile&&<div>
+          <div style={{fontSize:14,fontWeight:800,lineHeight:1.1}}>Bom Dia</div>
+          <div style={{fontSize:9,color:C.muted}}>com Dividendos · B3</div>
+        </div>}
+      </div>
+
+      <div style={{flex:1,maxWidth:420,position:"relative"}}>
+        <span style={{position:"absolute",left:13,top:"50%",transform:"translateY(-50%)",fontSize:12,color:C.muted}}>🔍</span>
+        <input value={busca} onChange={e=>setBusca(e.target.value.toUpperCase())}
+          placeholder="Buscar ativo da B3 (ex: TAEE11)"
+          style={{
+            width:"100%",padding:"9px 13px 9px 34px",borderRadius:20,
+            border:`1px solid ${C.border}`,background:C.card,color:C.text,fontSize:12.5,
+          }}/>
+      </div>
+
+      <div style={{marginLeft:"auto",display:"flex",alignItems:"center",gap:10}}>
+        {aReceber>0&&(
+          <div style={{
+            display:"flex",alignItems:"center",gap:8,padding:"6px 14px",borderRadius:20,
+            background:C.greenBg,border:`1px solid ${C.green}33`,whiteSpace:"nowrap",
+          }}>
+            <span style={{fontSize:11,color:C.sub}}>a receber</span>
+            <span style={{fontSize:13,fontWeight:700,color:C.green}}>R$ {fmt(aReceber)}</span>
+          </div>
+        )}
+        {user&&(user.picture
+          ? <img src={user.picture} alt="" style={{width:32,height:32,borderRadius:"50%"}}/>
+          : <div style={{width:32,height:32,borderRadius:"50%",background:C.blue,display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:700,color:C.bg}}>{user.name?.[0]}</div>)}
+      </div>
     </div>
   );
 }
-
 
 // ══════════════════════════════════════════════════════════════════════════════
 // PAINEL — próximos pagamentos reais (PlayInvest via Worker), foco em energia
@@ -846,22 +902,133 @@ function CardAtivo({a,onClick}){
   );
 }
 
-function Dashboard({cadeia,carteira=[],onNav,marketData,gestores={}}){
+// ─── ANEL DOS PRÓXIMOS PAGAMENTOS ─────────────────────────────────────────────
+const polar = (cx,cy,r,graus) => {
+  const a = (graus-90)*Math.PI/180;
+  return [cx+r*Math.cos(a), cy+r*Math.sin(a)];
+};
+// Fatia de anel (rosca) entre dois ângulos
+function fatia(cx,cy,rExt,rInt,a0,a1){
+  const [x0,y0]=polar(cx,cy,rExt,a0), [x1,y1]=polar(cx,cy,rExt,a1);
+  const [x2,y2]=polar(cx,cy,rInt,a1), [x3,y3]=polar(cx,cy,rInt,a0);
+  const grande = a1-a0>180?1:0;
+  return `M${x0} ${y0} A${rExt} ${rExt} 0 ${grande} 1 ${x1} ${y1} L${x2} ${y2} A${rInt} ${rInt} 0 ${grande} 0 ${x3} ${y3} Z`;
+}
+const corPorPrazo = dias =>
+  dias<0 ? C.blue : dias<=7 ? C.green : dias<=30 ? C.yellow : C.purple;
+
+function Anel({eventos,selecionado,onSelecionar,onNav}){
+  const N = eventos.length;
+  const TAM=360, cx=TAM/2, cy=TAM/2, rExt=162, rInt=120;
+  const ev = eventos[selecionado] || null;
+  const dias = ev ? diasAte(ev.dtCom) : null;
+
+  return(
+    <div style={{position:"relative",width:TAM,height:TAM,margin:"0 auto",maxWidth:"100%"}}>
+      <svg viewBox={`0 0 ${TAM} ${TAM}`} style={{width:"100%",height:"100%",display:"block"}}>
+        <defs>
+          <radialGradient id="brilho" cx="50%" cy="50%" r="50%">
+            <stop offset="55%" stopColor={C.card}/>
+            <stop offset="100%" stopColor={C.surface}/>
+          </radialGradient>
+        </defs>
+        <circle cx={cx} cy={cy} r={rInt-6} fill="url(#brilho)" stroke={C.border}/>
+        {N===0&&<circle cx={cx} cy={cy} r={(rExt+rInt)/2} fill="none" stroke={C.border} strokeWidth={rExt-rInt} opacity=".5"/>}
+        {eventos.map((e,i)=>{
+          const passo=360/N, vao=N>1?3:0;
+          const a0=i*passo+vao/2, a1=(i+1)*passo-vao/2;
+          const sel=i===selecionado;
+          const cor=corPorPrazo(diasAte(e.dtCom));
+          const [lx,ly]=polar(cx,cy,rExt+16,(a0+a1)/2);
+          return(
+            <g key={e.ticker+i} onClick={()=>onSelecionar(i)} style={{cursor:"pointer"}}>
+              <path d={fatia(cx,cy,sel?rExt+6:rExt,rInt,a0,a1)} fill={cor} opacity={sel?1:.34}/>
+              {N<=10&&(
+                <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle"
+                  fontSize="10" fontWeight={sel?"700":"500"} fill={sel?C.text:C.sub}>{e.ticker}</text>
+              )}
+            </g>
+          );
+        })}
+      </svg>
+
+      <div style={{
+        position:"absolute",top:"50%",left:"50%",transform:"translate(-50%,-50%)",
+        width:178,textAlign:"center",
+      }}>
+        {!ev?(
+          <div style={{fontSize:12,color:C.muted}}>Nenhum provento a caminho</div>
+        ):(
+          <>
+            <div style={{fontSize:9,fontWeight:700,letterSpacing:.4,lineHeight:1.3,color:corPorPrazo(dias),marginBottom:6}}>
+              {dias<0?"PAGAMENTO A CAMINHO":dias===0?"ÚLTIMO DIA PARA COMPRAR":`FALTAM ${dias} DIA${dias===1?"":"S"}`}
+            </div>
+            <div style={{fontSize:24,fontWeight:800,lineHeight:1.1}}>{ev.ticker}</div>
+            <div style={{fontSize:11,color:C.sub,marginBottom:10,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{ev.nome}</div>
+            <div style={{fontSize:22,fontWeight:800,color:C.green}}>R$ {fmt(ev.valor)}</div>
+            <div style={{fontSize:10,color:C.muted,marginBottom:10}}>por cota</div>
+            <div style={{fontSize:11,color:C.sub,lineHeight:1.7,marginBottom:12}}>
+              data-com {ev.dataCom}<br/>pagamento {ev.pagamento||"a definir"}
+            </div>
+            <button onClick={()=>onNav("bolaneve")} style={{
+              padding:"9px 18px",borderRadius:20,border:"none",
+              background:corPorPrazo(dias),color:"#06121F",fontWeight:700,fontSize:12,
+            }}>Bola de Neve →</button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Cartão pequeno das faixas de baixo
+function MiniCard({titulo,sub,valor,cor=C.green,ativo,onClick}){
+  return(
+    <div onClick={onClick} style={{
+      minWidth:124,background:C.card,border:`1px solid ${ativo?cor+"66":C.border}`,borderRadius:13,
+      padding:"11px 13px",cursor:onClick?"pointer":"default",flexShrink:0,
+    }}>
+      <div style={{fontSize:12.5,fontWeight:700}}>{titulo}</div>
+      <div style={{fontSize:10,color:C.muted,marginBottom:8,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{sub}</div>
+      <div style={{
+        display:"inline-block",fontSize:11,fontWeight:700,color:cor,
+        background:cor+"18",padding:"3px 9px",borderRadius:20,
+      }}>{valor}</div>
+    </div>
+  );
+}
+
+function Faixa({titulo,children}){
+  return(
+    <div style={{marginTop:18}}>
+      <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}>
+        <div style={{flex:1,height:1,background:C.border}}/>
+        <div style={{fontSize:10,fontWeight:700,letterSpacing:1,color:C.muted}}>{titulo}</div>
+        <div style={{flex:1,height:1,background:C.border}}/>
+      </div>
+      <div style={{display:"flex",gap:10,overflowX:"auto",paddingBottom:4}}>{children}</div>
+    </div>
+  );
+}
+
+function Dashboard({cadeia,carteira=[],onNav,marketData,gestores={},busca="",extras=[],user,onResumo}){
   const [filtro,setFiltro] = useState("todos"); // todos|transmissao|distribuicao|carteira
   const [detalhe,setDetalhe] = useState(null);
+  const [sel,setSel] = useState(0);
   const {playAguarda,loading,recarregar:recarregarMercado} = marketData;
 
   const tickersCarteira = [...new Set(carteira.map(a=>a.ticker).filter(Boolean))];
-  const tickers = [...new Set([...ENERGIA, ...tickersCarteira, ...cadeia.map(e=>e.ticker)])];
+  const tickers = [...new Set([...ENERGIA, ...tickersCarteira, ...cadeia.map(e=>e.ticker), ...extras])];
   const {ativos,carregando,recarregar} = useAgenda(tickers);
 
+  const busc = busca.trim().toUpperCase();
   const visiveis = ativos.filter(a=>{
+    if(busc) return a.ticker.includes(busc) || a.nome.toUpperCase().includes(busc);
     if(filtro==="carteira") return tickersCarteira.includes(a.ticker);
     if(filtro==="todos")    return true;
     return a.seg.includes(filtro);
   });
 
-  // Ordena: quem tem data-com mais próxima primeiro; sem data, maior valor pago em 12 meses
   const ordenados = [...visiveis].sort((a,b)=>{
     if(a.proximo && b.proximo) return a.proximo.dtCom - b.proximo.dtCom;
     if(a.proximo) return -1;
@@ -869,12 +1036,21 @@ function Dashboard({cadeia,carteira=[],onNav,marketData,gestores={}}){
     return (b.pago12m||0)-(a.pago12m||0);
   });
 
-  const destaque = ordenados.find(a=>a.proximo)?.proximo || null;
-  const comData  = ordenados.filter(a=>a.proximo).length;
+  // Eventos que entram no anel: os 8 mais próximos
+  const eventos = ordenados.filter(a=>a.proximo).map(a=>a.proximo).slice(0,8);
+  const selSeguro = Math.min(sel, Math.max(eventos.length-1,0));
+
+  // Quanto os proventos a caminho rendem para a carteira dele
+  const aReceber = ativos.reduce((t,a)=>{
+    const posse = carteira.find(c=>c.ticker===a.ticker);
+    return t + (posse&&a.proximo ? (Number(posse.qtd)||0)*a.proximo.valor : 0);
+  },0);
+  useEffect(()=>{ onResumo?.(aReceber); },[aReceber]);
 
   const hoje = new Date();
   const saudacao = hoje.getHours()<12 ? "Bom dia" : hoje.getHours()<18 ? "Boa tarde" : "Boa noite";
   const insidersRecentes = Object.values(gestores).filter(g=>g.recente);
+  const alerta = eventos.find(e=>diasAte(e.dtCom)>=0 && diasAte(e.dtCom)<=2);
 
   if(detalhe){
     const a = ativos.find(x=>x.ticker===detalhe);
@@ -921,80 +1097,122 @@ function Dashboard({cadeia,carteira=[],onNav,marketData,gestores={}}){
 
   return(
     <div className="page">
-      {/* Cabeçalho */}
-      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:12,flexWrap:"wrap",marginBottom:20}}>
-        <div>
-          <div style={{fontSize:22,fontWeight:800}}>☀️ {saudacao}</div>
-          <div style={{fontSize:12,color:C.sub,marginTop:4}}>
-            {hoje.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}
-            {comData>0&&` · ${comData} ativo${comData===1?"":"s"} com provento a caminho`}
-          </div>
-        </div>
-        <button onClick={()=>{recarregar();recarregarMercado();}} disabled={carregando||loading} style={{
-          padding:"9px 18px",borderRadius:10,border:`1px solid ${C.border}`,background:C.card,
-          color:carregando||loading?C.muted:C.text,fontSize:12,fontWeight:600,display:"flex",alignItems:"center",gap:7,
-        }}>{carregando||loading?<><Spinner/> Atualizando…</>:"🔄 Atualizar"}</button>
-      </div>
-
-      <div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,290px)",gap:18,alignItems:"start"}} className="painel">
-        {/* Coluna central */}
+      <div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,296px)",gap:18,alignItems:"start"}} className="painel">
+        {/* ── centro ───────────────────────────────────────────────── */}
         <div style={{minWidth:0}}>
-          {destaque && <Destaque ev={destaque} onNav={onNav}/>}
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap",marginBottom:6}}>
+            <div>
+              <div style={{fontSize:17,fontWeight:800}}>{saudacao}{user?.name?`, ${user.name.split(" ")[0]}`:""}</div>
+              <div style={{fontSize:11.5,color:C.sub,marginTop:2}}>
+                {hoje.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}
+                {eventos.length>0&&` · ${eventos.length} provento${eventos.length===1?"":"s"} a caminho`}
+              </div>
+            </div>
+            <button onClick={()=>{recarregar();recarregarMercado();}} disabled={carregando||loading} style={{
+              padding:"8px 16px",borderRadius:20,border:`1px solid ${C.border}`,background:C.card,
+              color:carregando||loading?C.muted:C.text,fontSize:12,fontWeight:600,display:"flex",alignItems:"center",gap:7,
+            }}>{carregando||loading?<><Spinner/> Atualizando…</>:"🔄 Atualizar"}</button>
+          </div>
 
-          <div style={{display:"flex",gap:8,marginBottom:14,flexWrap:"wrap"}}>
+          <div style={{
+            background:`radial-gradient(120% 90% at 50% 0%, ${C.blue}12 0%, transparent 60%), ${C.surface}`,
+            border:`1px solid ${C.border}`,borderRadius:20,padding:"18px 18px 22px",
+          }}>
+            <Anel eventos={eventos} selecionado={selSeguro} onSelecionar={setSel} onNav={onNav}/>
+
+            <Faixa titulo="PRÓXIMOS PAGAMENTOS">
+              {eventos.length===0
+                ?<div style={{fontSize:12,color:C.muted,padding:"6px 2px"}}>
+                   {carregando?"Carregando…":"Nenhum provento anunciado para estes ativos."}
+                 </div>
+                :eventos.map((e,i)=>(
+                  <MiniCard key={e.ticker+i} titulo={e.ticker} sub={e.pagamento||"a definir"}
+                    valor={`R$ ${fmt(e.valor)}`} cor={corPorPrazo(diasAte(e.dtCom))}
+                    ativo={i===selSeguro} onClick={()=>setSel(i)}/>
+                ))}
+            </Faixa>
+
+            <Faixa titulo="ANUNCIADOS AGORA">
+              {loading
+                ?<div style={{padding:"6px 2px"}}><Spinner size={16}/></div>
+                :playAguarda.length===0
+                  ?<div style={{fontSize:12,color:C.muted,padding:"6px 2px"}}>Nada anunciado agora.</div>
+                  :playAguarda.slice(0,10).map((p,i)=>(
+                    <MiniCard key={i} titulo={p.ticker} sub={p.tipo} valor={p.valor}
+                      cor={p.tipo==="JCP"?C.yellow:C.green}/>
+                  ))}
+            </Faixa>
+          </div>
+
+          {/* ── lista de ativos ─────────────────────────────────────── */}
+          <div style={{display:"flex",gap:8,margin:"18px 0 12px",flexWrap:"wrap",alignItems:"center"}}>
             <Chip ativo={filtro==="todos"}        onClick={()=>setFiltro("todos")}>Todos</Chip>
             <Chip ativo={filtro==="transmissao"}  onClick={()=>setFiltro("transmissao")}>Transmissão</Chip>
             <Chip ativo={filtro==="distribuicao"} onClick={()=>setFiltro("distribuicao")}>Distribuição</Chip>
             <Chip ativo={filtro==="carteira"}     onClick={()=>setFiltro("carteira")}>Minha carteira</Chip>
+            {busc&&<span style={{fontSize:11,color:C.muted}}>mostrando a busca "{busc}"</span>}
           </div>
 
           {ordenados.length===0?(
             <Card style={{padding:30,textAlign:"center"}}>
               <div style={{fontSize:13,color:C.sub}}>
-                {filtro==="carteira"?"Sua carteira está vazia. Adicione ativos na aba Carteira.":"Nenhum ativo neste filtro."}
+                {busc?`Nada encontrado para "${busc}".`
+                  :filtro==="carteira"?"Sua carteira está vazia. Adicione ativos na aba Carteira."
+                  :"Nenhum ativo neste filtro."}
               </div>
             </Card>
           ):(
-            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(230px,1fr))",gap:12}}>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(228px,1fr))",gap:12}}>
               {ordenados.map(a=><CardAtivo key={a.ticker} a={a} onClick={()=>setDetalhe(a.ticker)}/>)}
             </div>
           )}
         </div>
 
-        {/* Coluna da direita */}
+        {/* ── coluna da direita ────────────────────────────────────── */}
         <div style={{display:"flex",flexDirection:"column",gap:14,minWidth:0}}>
-          <Card style={{padding:16}}>
-            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}}>
-              <div style={{fontSize:13,fontWeight:700}}>📢 Últimos anúncios</div>
-              <LiveDot/>
+          {alerta&&(
+            <div style={{
+              borderRadius:16,padding:"14px 16px",
+              background:`linear-gradient(135deg, ${C.blue} 0%, ${C.purple} 100%)`,
+              color:"#0A1018",boxShadow:`0 10px 26px ${C.blue}33`,
+            }}>
+              <div style={{fontSize:12,fontWeight:800,marginBottom:4}}>
+                {diasAte(alerta.dtCom)===0?"Hoje é a data-com":"Data-com chegando"}
+              </div>
+              <div style={{fontSize:11.5,lineHeight:1.6,opacity:.9}}>
+                {alerta.ticker} paga R$ {fmt(alerta.valor)} por cota. Para receber, é preciso ter a ação no fim do dia {alerta.dataCom}.
+              </div>
             </div>
-            {loading
-              ?<div style={{display:"flex",justifyContent:"center",padding:16}}><Spinner size={18}/></div>
-              :playAguarda.length===0
-                ?<div style={{color:C.muted,fontSize:12,padding:"10px 0"}}>Nada anunciado agora.</div>
-                :playAguarda.slice(0,8).map((p,i)=>(
-                  <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"7px 0",borderBottom:i<7?`1px solid ${C.border}`:"none"}}>
-                    <div style={{display:"flex",alignItems:"center",gap:6}}>
-                      <span style={{fontWeight:700,fontSize:12}}>{p.ticker}</span>
-                      <TipoBadge tipo={p.tipo}/>
-                    </div>
-                    <span style={{color:C.green,fontWeight:700,fontSize:12}}>{p.valor}</span>
-                  </div>
-                ))}
-          </Card>
+          )}
 
           <Card style={{padding:16}}>
-            <div style={{fontSize:13,fontWeight:700,marginBottom:4}}>👁 Insiders</div>
-            <div style={{fontSize:11,color:C.muted,marginBottom:10}}>Controladores e administradores</div>
+            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}}>
+              <div style={{fontSize:13,fontWeight:700}}>Atividade</div>
+              <LiveDot/>
+            </div>
+
+            <div style={{fontSize:10,fontWeight:700,color:C.muted,letterSpacing:.6,marginBottom:8}}>INSIDERS</div>
             {insidersRecentes.length===0
-              ?<div style={{fontSize:12,color:C.muted}}>Nenhum movimento recente.</div>
-              :insidersRecentes.slice(0,6).map(g=>(
-                <div key={g.ticker} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"6px 0",fontSize:12}}>
-                  <span style={{fontWeight:700}}>{g.ticker}</span>
-                  <span style={{color:trendColor(g.trend),fontWeight:600}}>{trendIcon(g.trend)} {g.historico[0]?.vol.toLocaleString("pt-BR")}</span>
+              ?<div style={{fontSize:12,color:C.muted,marginBottom:12}}>Nenhum movimento recente.</div>
+              :insidersRecentes.slice(0,5).map(g=>(
+                <div key={g.ticker} style={{display:"flex",alignItems:"center",gap:9,padding:"6px 0"}}>
+                  <div style={{
+                    width:28,height:28,borderRadius:"50%",flexShrink:0,
+                    background:trendBg(g.trend),border:`1px solid ${trendColor(g.trend)}44`,
+                    display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,color:trendColor(g.trend),
+                  }}>{trendIcon(g.trend)}</div>
+                  <div style={{flex:1,minWidth:0}}>
+                    <div style={{fontSize:12,fontWeight:700}}>{g.ticker}</div>
+                    <div style={{fontSize:10,color:C.muted,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
+                      {g.historico[0]?.data} · {g.historico[0]?.acao.toLowerCase()}
+                    </div>
+                  </div>
+                  <div style={{fontSize:11,fontWeight:700,color:trendColor(g.trend)}}>
+                    {g.historico[0]?.vol.toLocaleString("pt-BR")}
+                  </div>
                 </div>
               ))}
-            <button onClick={()=>onNav("gestores")} style={{marginTop:10,width:"100%",padding:"8px",borderRadius:9,border:`1px solid ${C.border}`,background:"transparent",color:C.sub,fontSize:12}}>Ver gestores →</button>
+            <button onClick={()=>onNav("gestores")} style={{marginTop:10,width:"100%",padding:"8px",borderRadius:10,border:`1px solid ${C.border}`,background:"transparent",color:C.sub,fontSize:12}}>Ver gestores →</button>
           </Card>
 
           <Card style={{padding:16}}>
@@ -1008,7 +1226,7 @@ function Dashboard({cadeia,carteira=[],onNav,marketData,gestores={}}){
                 <span style={{color:C.sub}}>nível {i+1}</span>
               </div>
             ))}
-            <button onClick={()=>onNav("bolaneve")} style={{marginTop:10,width:"100%",padding:"8px",borderRadius:9,border:"none",background:C.green,color:C.bg,fontSize:12,fontWeight:700}}>
+            <button onClick={()=>onNav("bolaneve")} style={{marginTop:10,width:"100%",padding:"9px",borderRadius:10,border:"none",background:C.green,color:C.bg,fontSize:12,fontWeight:700}}>
               {cadeia.length===0?"Começar agora":"Gerenciar cadeia"}
             </button>
           </Card>
@@ -1017,7 +1235,6 @@ function Dashboard({cadeia,carteira=[],onNav,marketData,gestores={}}){
     </div>
   );
 }
-
 
 // ══════════════════════════════════════════════════════════════════════════════
 // GESTORES — todos os ativos da B3 com movimentação, grid com payout + barra
@@ -1891,6 +2108,7 @@ const PAGES = {dashboard:Dashboard, gestores:Gestores, frequencia:Frequencia, ca
 
 export default function App(){
   const [page,setPage]         = useState("dashboard");
+  const [busca,setBusca]       = useState("");
   const [mobile,setMobile]     = useState(window.innerWidth<768);
   const [menu,setMenu]         = useState(false);
   const [carteira,setCarteira] = useState(CARTEIRA_INICIAL);
@@ -1943,28 +2161,48 @@ export default function App(){
 
   const Page = PAGES[page];
 
+  const [aReceber,setAReceber] = useState(0);
+
+  // se o texto buscado parece um ticker, o painel também vai buscar esse ativo
+  const extras = /^[A-Z]{4}\d{1,2}$/.test(busca.trim()) ? [busca.trim()] : [];
+
   return(
     <>
       <style>{css}</style>
-      <style>{`.sidebar{transform:${mobile?(menu?"translateX(0)":"translateX(-100%)"):"translateX(0)"}}`}</style>
-      <Sidebar active={page} onNav={p=>{setPage(p);setMenu(false);}}
-        mobileOpen={menu} onClose={()=>setMenu(false)}
-        user={user} onSignOut={signOut}
-        driveStatus={driveStatus} onSave={async()=>{if(!DEMO_MODE&&!carregouRef.current){await carregar();return;} if(await save({carteira,cadeia})) ultimoRef.current=JSON.stringify({carteira,cadeia});}}/>
-      <div style={{marginLeft:mobile?0:215,minHeight:"100vh",display:"flex",flexDirection:"column"}}>
-        {mobile&&<Topbar onMenu={()=>setMenu(true)}/>}
-        <main style={{flex:1,padding:mobile?"18px 16px":"32px 30px",width:"100%"}}>
-          <Page
-            carteira={carteira} setCarteira={setCarteira}
-            cadeia={cadeia} setCadeia={setCadeia}
-            onNav={setPage} config={config} setConfig={setConfig} user={user}
-            marketData={marketData} gestores={gestores}
-          />
-        </main>
-        <footer style={{padding:"12px 30px",borderTop:`1px solid ${C.border}`,fontSize:11,color:C.muted,display:"flex",justifyContent:"space-between"}}>
-          <span>Bom Dia com Dividendos · v5 · {user?.email}</span>
-          <span>Fontes: PlayInvest · Guia do Investidor</span>
-        </footer>
+      <style>{`.sidebar{transform:${mobile?(menu?"translateX(0)":"translateX(-100%)"):"none"}}`}</style>
+      <div style={{
+        minHeight:"100vh",padding:mobile?0:"20px 20px 24px",
+        background:`radial-gradient(90% 60% at 50% -10%, ${C.blue}1F 0%, transparent 60%), ${C.bg}`,
+      }}>
+        <div style={{
+          maxWidth:1500,margin:"0 auto",background:C.surface,
+          border:mobile?"none":`1px solid ${C.border}`,borderRadius:mobile?0:24,overflow:"hidden",
+          boxShadow:mobile?"none":"0 24px 60px #00000055",
+        }}>
+          <TopBar mobile={mobile} onMenu={()=>setMenu(true)} busca={busca} setBusca={setBusca}
+            aReceber={aReceber} user={user}/>
+          <div style={{display:"flex",alignItems:"flex-start"}}>
+            <Sidebar active={page} onNav={p=>{setPage(p);setMenu(false);}}
+              mobileOpen={menu} onClose={()=>setMenu(false)} flutuante={mobile}
+              user={user} onSignOut={signOut}
+              driveStatus={driveStatus} onSave={async()=>{if(!DEMO_MODE&&!carregouRef.current){await carregar();return;} if(await save({carteira,cadeia})) ultimoRef.current=JSON.stringify({carteira,cadeia});}}/>
+            <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",minHeight:"calc(100vh - 120px)",background:C.bg,borderLeft:mobile?"none":`1px solid ${C.border}`}}>
+              <main style={{flex:1,padding:mobile?"16px 14px":"22px 24px",width:"100%",minWidth:0}}>
+                <Page
+                  carteira={carteira} setCarteira={setCarteira}
+                  cadeia={cadeia} setCadeia={setCadeia}
+                  onNav={setPage} config={config} setConfig={setConfig} user={user}
+                  marketData={marketData} gestores={gestores}
+                  busca={busca} extras={extras} onResumo={setAReceber}
+                />
+              </main>
+              <footer style={{padding:"12px 24px",borderTop:`1px solid ${C.border}`,fontSize:11,color:C.muted,display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}>
+                <span>Bom Dia com Dividendos · {user?.email}</span>
+                <span>Fontes: PlayInvest · Fundamentus</span>
+              </footer>
+            </div>
+          </div>
+        </div>
       </div>
     </>
   );
