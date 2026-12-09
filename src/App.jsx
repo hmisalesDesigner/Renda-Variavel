@@ -4,8 +4,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 // Preencha estes dois valores (o Client ID do Google não é segredo) para ativar o login.
 // Enquanto o Client ID for o de exemplo, o site roda em modo demonstração (sem login, sem Drive).
 const CONFIG_DEFAULT = {
-  GOOGLE_CLIENT_ID: "SEU_CLIENT_ID.apps.googleusercontent.com",
-  ALLOWED_EMAIL: "seu@email.com",
+  GOOGLE_CLIENT_ID: "415431981724-4eqaeev930o5q72jspiqoobbhkhpdjse.apps.googleusercontent.com",
+  ALLOWED_EMAIL: "hmisales@protonmail.com",
   DRIVE_FOLDER_NAME: "Bom Dia com Dividendos",
   DRIVE_FILE_NAME: "carteira.json",
 };
