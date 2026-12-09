@@ -1,12 +1,15 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 
 // ─── CONFIG ───────────────────────────────────────────────────────────────────
+// Preencha estes dois valores (o Client ID do Google não é segredo) para ativar o login.
+// Enquanto o Client ID for o de exemplo, o site roda em modo demonstração (sem login, sem Drive).
 const CONFIG_DEFAULT = {
-  GOOGLE_CLIENT_ID: "SEU_CLIENT_ID.apps.googleusercontent.com",
-  ALLOWED_EMAIL: "seu@email.com",
-  DRIVE_FILE_NAME: "bom-dia-dividendos-backup.json",
+  GOOGLE_CLIENT_ID: "415431981724-4eqaeev930o5q72jspiqoobbhkhpdjse.apps.googleusercontent.com",
+  ALLOWED_EMAIL: "hmisales@protonmail.com",
+  DRIVE_FOLDER_NAME: "Bom Dia com Dividendos",
+  DRIVE_FILE_NAME: "carteira.json",
 };
-const DEMO_MODE = true;
+const DEMO_MODE = CONFIG_DEFAULT.GOOGLE_CLIENT_ID.startsWith("SEU_");
 const DEMO_USER = { name: "Investidor", email: "seu@email.com", picture: null };
 
 // ─── CORES ────────────────────────────────────────────────────────────────────
@@ -89,67 +92,6 @@ const ACOES_BASE = [
 ];
 
 // Cotas totais simuladas (em milhões)
-const COTAS_TOTAL = {
-  VIVT3:5800, BBDC4:9200, ITUB4:9600, BBAS3:7100, PETR4:13000,
-  VALE3:4700, TAEE11:680, TRPL4:450,  EGIE3:520,  CPLE6:390,
-  SAPR11:340, TIMS3:1200, WEGE3:1850, CSAN3:620,  SBSP3:680,
-};
-
-const GESTORES_DB = {
-  VIVT3: {nome:"Vivo",           trend:"compra",saldo:"+200.000",  payout:88, msg:"Telefônica Brasil comprando. Sinal muito positivo.",
-    hoje:[{acao:"Compra",vol:50000,gestor:"Telefônica Brasil",hora:"11:02"}],
-    historico:[{data:"08/08",acao:"Compra",vol:200000,gestor:"Telefônica Brasil S.A."}]},
-  ITUB4: {nome:"Itaú Unibanco",  trend:"venda", saldo:"-50.000",   payout:72, msg:"Itaúsa reduziu posição levemente.",
-    hoje:[{acao:"Venda",vol:20000,gestor:"Itaúsa",hora:"09:48"}],
-    historico:[{data:"07/08",acao:"Venda",vol:50000,gestor:"Itaúsa"}]},
-  BBAS3: {nome:"Banco do Brasil",trend:"neutro",saldo:"Sem mov.",  payout:40, msg:"Nenhuma movimentação relevante.",
-    hoje:[],historico:[]},
-  PETR4: {nome:"Petrobras PN",   trend:"compra",saldo:"+500.000",  payout:60, msg:"União Federal reforçando posição.",
-    hoje:[{acao:"Compra",vol:150000,gestor:"União Federal",hora:"10:30"}],
-    historico:[{data:"10/08",acao:"Compra",vol:500000,gestor:"União Federal"}]},
-  VALE3: {nome:"Vale",           trend:"compra",saldo:"+300.000",  payout:55, msg:"Recompra de ações pelo programa próprio.",
-    hoje:[],historico:[{data:"05/08",acao:"Compra",vol:300000,gestor:"Vale S.A. (recompra)"}]},
-  TAEE11:{nome:"Taesa",          trend:"compra",saldo:"+30.000",   payout:95, msg:"CEMIG aumentando participação.",
-    hoje:[],historico:[{data:"06/08",acao:"Compra",vol:30000,gestor:"CEMIG GT"}]},
-  TRPL4: {nome:"CTEEP",          trend:"compra",saldo:"+25.000",   payout:85, msg:"ISA Capital aumentando participação.",
-    hoje:[],historico:[{data:"03/08",acao:"Compra",vol:25000,gestor:"ISA Capital"}]},
-  EGIE3: {nome:"Engie Brasil",   trend:"neutro",saldo:"Sem mov.",  payout:78, msg:"Sem movimentações no período.",
-    hoje:[],historico:[]},
-  CPLE6: {nome:"Copel",          trend:"venda", saldo:"-10.000",   payout:65, msg:"Governo do PR vendendo após privatização.",
-    hoje:[{acao:"Venda",vol:5000,gestor:"Governo do Paraná",hora:"14:22"}],
-    historico:[{data:"09/08",acao:"Venda",vol:10000,gestor:"Governo do Paraná"}]},
-  BBDC4: {nome:"Banco Bradesco", trend:"compra",saldo:"+80.000",   payout:68, msg:"Família Aguiar reforçando posição.",
-    hoje:[{acao:"Compra",vol:30000,gestor:"Família Aguiar",hora:"09:15"}],
-    historico:[{data:"11/08",acao:"Compra",vol:80000,gestor:"Família Aguiar"}]},
-  WEGE3: {nome:"WEG",            trend:"compra",saldo:"+15.000",   payout:35, msg:"Família Perini reforça posição.",
-    hoje:[],historico:[{data:"01/08",acao:"Compra",vol:15000,gestor:"Família Perini"}]},
-  SAPR11:{nome:"Sanepar",        trend:"compra",saldo:"+18.000",   payout:55, msg:"Governo do PR reforçando posição.",
-    hoje:[],historico:[{data:"04/08",acao:"Compra",vol:18000,gestor:"Governo do Paraná"}]},
-  TIMS3: {nome:"TIM",            trend:"neutro",saldo:"Sem mov.",  payout:70, msg:"Sem movimentações relevantes.",
-    hoje:[],historico:[]},
-  BBSE3: {nome:"BB Seguridade",  trend:"compra",saldo:"+40.000",   payout:90, msg:"Banco do Brasil reforçando posição.",
-    hoje:[{acao:"Compra",vol:15000,gestor:"Banco do Brasil S.A.",hora:"10:45"}],
-    historico:[{data:"12/08",acao:"Compra",vol:40000,gestor:"Banco do Brasil S.A."}]},
-  SANB11:{nome:"Santander BR",   trend:"neutro",saldo:"Sem mov.",  payout:75, msg:"Sem movimentações relevantes.",
-    hoje:[],historico:[]},
-  KLBN11:{nome:"Klabin",         trend:"compra",saldo:"+22.000",   payout:65, msg:"Família Lafer reforçando posição.",
-    hoje:[],historico:[{data:"07/08",acao:"Compra",vol:22000,gestor:"Família Lafer"}]},
-  CMIG4: {nome:"Cemig PN",       trend:"compra",saldo:"+55.000",   payout:82, msg:"Governo de MG aumentando participação.",
-    hoje:[],historico:[{data:"05/08",acao:"Compra",vol:55000,gestor:"Governo de Minas Gerais"}]},
-  CPFE3: {nome:"CPFL Energia",   trend:"neutro",saldo:"Sem mov.",  payout:72, msg:"Sem movimentações relevantes.",
-    hoje:[],historico:[]},
-  ODPV3: {nome:"Odontoprev",     trend:"compra",saldo:"+12.000",   payout:85, msg:"Bradesco reforçando participação.",
-    hoje:[],historico:[{data:"08/08",acao:"Compra",vol:12000,gestor:"Bradesco Seguros"}]},
-  PSSA3: {nome:"Porto Seguro",   trend:"compra",saldo:"+8.000",    payout:60, msg:"Família Suplicy aumentando posição.",
-    hoje:[],historico:[{data:"03/08",acao:"Compra",vol:8000,gestor:"Família Suplicy"}]},
-  CXSE3: {nome:"Caixa Seguridade",trend:"neutro",saldo:"Sem mov.", payout:88, msg:"Sem movimentações relevantes.",
-    hoje:[],historico:[]},
-  SBSP3: {nome:"Sabesp",         trend:"neutro",saldo:"Sem mov.",  payout:38, msg:"Sem movimentações relevantes.",
-    hoje:[],historico:[]},
-  CSAN3: {nome:"Cosan",          trend:"neutro",saldo:"Sem mov.",  payout:45, msg:"Sem movimentações relevantes.",
-    hoje:[],historico:[]},
-};
-
 // Calendário B3 — todos os ativos com dividendos por mês
 const CALENDARIO_B3 = [
   {ticker:"VIVT3", nome:"Vivo",           dy:7.4, payout:88, meses:[{m:0,dataCom:"15/01",pgto:"30/01",val:1.00},{m:1,dataCom:"14/02",pgto:"28/02",val:1.00},{m:2,dataCom:"14/03",pgto:"31/03",val:1.00},{m:3,dataCom:"15/04",pgto:"30/04",val:1.00},{m:4,dataCom:"15/05",pgto:"30/05",val:1.00},{m:5,dataCom:"13/06",pgto:"30/06",val:1.00},{m:6,dataCom:"15/07",pgto:"30/07",val:1.00},{m:7,dataCom:"14/08",pgto:"29/08",val:1.00},{m:8,dataCom:"12/09",pgto:"30/09",val:1.00},{m:9,dataCom:"15/10",pgto:"30/10",val:1.00},{m:10,dataCom:"13/11",pgto:"28/11",val:1.00},{m:11,dataCom:"12/12",pgto:"30/12",val:1.00}]},
@@ -295,9 +237,67 @@ async function fetchPlayInvestDividendos(ticker) {
   return data?.historico || [];
 }
 
+// Movimentação de insiders (controladores e administradores) — Fundamentus, via Worker.
+// Resposta esperada: {ticker, movimentacoes:[{data:"01/07/2026", qtd:-212240, valor:-9065650, preco:42.71}]}
+// Cada linha é o saldo líquido do mês (qtd negativa = venda líquida).
 async function fetchInsiders(ticker) {
   const data = await fetchProxy(`/insiders?ticker=${ticker}`);
-  return data || null;
+  return data && Array.isArray(data.movimentacoes) ? data.movimentacoes : null;
+}
+
+const MESES_ABR = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const numBR = v => typeof v==="number" ? v : (parseFloat(String(v??"").replace(/\./g,"").replace(",","."))||0);
+const fmtQtd = n => Math.abs(n).toLocaleString("pt-BR");
+
+// Transforma as linhas do Fundamentus no formato usado pelas telas (Dashboard, Gestores, Sugestões).
+// movs: lista bruta, null se a consulta falhou, undefined se ainda carregando.
+function montarGestor(ticker, movs) {
+  const base = ACOES_BASE.find(a=>a.ticker===ticker);
+  const g = {ticker, nome:base?.nome||ticker, payout:base?.payout||0, hoje:[], historico:[], recente:false};
+  if (movs===undefined) return {...g, status:"carregando", trend:"neutro", saldo:"…", msg:"Carregando movimentos…"};
+  if (movs===null)      return {...g, status:"erro",      trend:"neutro", saldo:"—", msg:"Não foi possível carregar os insiders"};
+  const lista = movs.map(m=>{
+    const [d,mm,y] = String(m.data||"").split("/").map(Number);
+    return {dt:new Date(y,(mm||1)-1,d||1), qtd:numBR(m.qtd), valor:numBR(m.valor), preco:numBR(m.preco)};
+  }).filter(m=>m.qtd!==0 && !isNaN(m.dt)).sort((a,b)=>b.dt-a.dt);
+
+  const hoje = new Date();
+  const corte3m = new Date(hoje.getFullYear(), hoje.getMonth()-3, 1);
+  const inicioMesPassado = new Date(hoje.getFullYear(), hoje.getMonth()-1, 1);
+  const saldo3m = lista.filter(m=>m.dt>=corte3m).reduce((t,m)=>t+m.qtd,0);
+  const trend = saldo3m>0 ? "compra" : saldo3m<0 ? "venda" : "neutro";
+  const historico = lista.slice(0,12).map(m=>({
+    data:`${MESES_ABR[m.dt.getMonth()]}/${m.dt.getFullYear()}`,
+    acao:m.qtd>0?"Compra":"Venda", vol:Math.abs(m.qtd), valor:Math.abs(m.valor), preco:Math.abs(m.preco),
+    gestor:"Insiders (saldo do mês)",
+  }));
+  const ult = historico[0];
+  return {
+    ...g, status:"ok", trend, historico,
+    recente: !!lista[0] && lista[0].dt>=inicioMesPassado,
+    saldo: lista.length ? `${saldo3m>0?"+":saldo3m<0?"−":""}${fmtQtd(saldo3m)} (3 meses)` : "Sem mov.",
+    msg: ult ? `${ult.data}: ${ult.acao==="Compra"?"compra":"venda"} líquida de ${fmtQtd(ult.vol)} ações` : "Sem movimentação de insiders",
+  };
+}
+
+// Busca os insiders dos tickers (4 de cada vez) e guarda o resultado; cada ticker é pedido uma vez só.
+function useInsiders(tickers) {
+  const [dados,setDados] = useState({});
+  const pedidos = useRef(new Set());
+  const chave = tickers.join(",");
+  useEffect(()=>{
+    const fila = tickers.filter(t=>!pedidos.current.has(t));
+    fila.forEach(t=>pedidos.current.add(t));
+    const worker = async()=>{
+      while(fila.length){
+        const t = fila.shift();
+        const r = await fetchInsiders(t);
+        setDados(d=>({...d,[t]:r}));
+      }
+    };
+    Promise.all([worker(),worker(),worker(),worker()]);
+  },[chave]);
+  return dados;
 }
 
 async function fetchFundamentus(ticker) {
@@ -309,7 +309,6 @@ function useMarketData(carteira) {
   const [data, setData] = useState({
     playAguarda:[], agendaMes:[],
     dividendos:{},   // historico real por ticker (PlayInvest)
-    insiders:{},     // movimentações reais por ticker (Fundamentus)
     fundamentus:{},  // dados financeiros reais por ticker
     loading:false, loadingMsg:"", ultimaAtt:null,
   });
@@ -329,25 +328,22 @@ function useMarketData(carteira) {
 
       // 2. Dados por ticker da carteira (sequencial para não sobrecarregar)
       const dividendos = {};
-      const insiders = {};
       const fundamentus = {};
 
       for (const ticker of tickers) {
         setData(d=>({...d,loadingMsg:`Carregando ${ticker}...`}));
-        const [hist, ins, fund] = await Promise.all([
+        const [hist, fund] = await Promise.all([
           fetchPlayInvestDividendos(ticker),
-          fetchInsiders(ticker),
           fetchFundamentus(ticker),
         ]);
         if (hist?.length) dividendos[ticker] = hist;
-        if (ins) insiders[ticker] = ins;
         if (fund) fundamentus[ticker] = fund;
         await new Promise(r=>setTimeout(r,150)); // throttle gentil
       }
 
       setData({
         playAguarda, agendaMes,
-        dividendos, insiders, fundamentus,
+        dividendos, fundamentus,
         loading:false, loadingMsg:"",
         ultimaAtt: new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),
       });
@@ -378,83 +374,145 @@ function sugerirProximo(cadeia) {
 
 
 // ─── AUTH / DRIVE ─────────────────────────────────────────────────────────────
+// Escopo "drive.file": o app só enxerga arquivos e pastas que ele mesmo criou.
+// A pasta fica no Drive do próprio usuário e não é compartilhada com ninguém.
+const GOOGLE_SCOPES = "https://www.googleapis.com/auth/drive.file openid email profile";
+const DRIVE_API  = "https://www.googleapis.com/drive/v3";
+const UPLOAD_API = "https://www.googleapis.com/upload/drive/v3";
+
 function useGoogleAuth(config){
   const [user,setUser]           = useState(DEMO_MODE?DEMO_USER:null);
   const [token,setToken]         = useState(DEMO_MODE?"demo":null);
   const [authState,setAuthState] = useState(DEMO_MODE?"ok":"idle");
+  const clientRef  = useRef(null);
+  const tokenRef   = useRef({value:DEMO_MODE?"demo":null,expiresAt:0});
+  const pendingRef = useRef(null); // resolve da promessa de token em andamento
 
-  const handleCred=useCallback(r=>{
-    try{
-      const p=JSON.parse(atob(r.credential.split(".")[1]));
-      if(p.email!==config.ALLOWED_EMAIL){setAuthState("denied");return;}
-      setUser({name:p.name,email:p.email,picture:p.picture});
-      window.google.accounts.oauth2.initTokenClient({
-        client_id:config.GOOGLE_CLIENT_ID,scope:"https://www.googleapis.com/auth/drive.file profile email",
-        callback:t=>{if(t.access_token){setToken(t.access_token);setAuthState("ok");}},
-      }).requestAccessToken({prompt:""});
-    }catch{setAuthState("idle");}
+  const finish = t => { if(pendingRef.current){pendingRef.current(t);pendingRef.current=null;} };
+
+  useEffect(()=>{
+    if(DEMO_MODE)return;
+    const iniciar=()=>{
+      clientRef.current=window.google.accounts.oauth2.initTokenClient({
+        client_id:config.GOOGLE_CLIENT_ID,
+        scope:GOOGLE_SCOPES,
+        callback:async t=>{
+          if(!t.access_token){finish(null);setAuthState(s=>s==="ok"?s:"idle");return;}
+          try{
+            const i=await(await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:`Bearer ${t.access_token}`}})).json();
+            if(i.email!==config.ALLOWED_EMAIL){
+              window.google.accounts.oauth2.revoke(t.access_token);
+              tokenRef.current={value:null,expiresAt:0};
+              setUser(null);setToken(null);setAuthState("denied");finish(null);return;
+            }
+            tokenRef.current={value:t.access_token,expiresAt:Date.now()+(Number(t.expires_in)||3600)*1000};
+            setUser({name:i.name,email:i.email,picture:i.picture});
+            setToken(t.access_token);setAuthState("ok");finish(t.access_token);
+          }catch{setAuthState(s=>s==="ok"?s:"idle");finish(null);}
+        },
+        error_callback:()=>{setAuthState(s=>s==="ok"?s:"idle");finish(null);},
+      });
+    };
+    if(window.google?.accounts){iniciar();return;}
+    const s=document.createElement("script");
+    s.src="https://accounts.google.com/gsi/client";s.async=true;s.onload=iniciar;
+    document.head.appendChild(s);
   },[config]);
+
+  const pedir=(prompt)=>new Promise(res=>{
+    if(!clientRef.current){res(null);return;}
+    pendingRef.current=res;
+    clientRef.current.requestAccessToken({prompt});
+  });
 
   const signIn=()=>{
     setAuthState("loading");
-    if(!window.google)return;
-    window.google.accounts.id.prompt(n=>{
-      if(n.isNotDisplayed()||n.isSkippedMoment()){
-        window.google.accounts.oauth2.initTokenClient({
-          client_id:config.GOOGLE_CLIENT_ID,scope:"https://www.googleapis.com/auth/drive.file profile email",
-          callback:t=>{
-            if(!t.access_token)return;
-            fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:`Bearer ${t.access_token}`}})
-              .then(r=>r.json()).then(i=>{
-                if(i.email!==config.ALLOWED_EMAIL){setAuthState("denied");return;}
-                setUser({name:i.name,email:i.email,picture:i.picture});
-                setToken(t.access_token);setAuthState("ok");
-              });
-          },
-        }).requestAccessToken();
-      }
-    });
+    pedir(authState==="denied"?"select_account":"");
+  };
+  // Devolve um token válido. Renova se estiver perto de expirar (tokens duram ~1h).
+  // Fora de um clique do usuário o navegador pode bloquear a renovação; nesse caso devolve null.
+  const getToken=async()=>{
+    if(DEMO_MODE)return "demo";
+    const t=tokenRef.current;
+    if(t.value&&Date.now()<t.expiresAt-60000)return t.value;
+    return pedir("");
   };
   const signOut=()=>{
-    if(window.google&&token)window.google.accounts.oauth2.revoke(token);
+    if(window.google&&tokenRef.current.value)window.google.accounts.oauth2.revoke(tokenRef.current.value);
+    tokenRef.current={value:null,expiresAt:0};
     setUser(null);setToken(null);setAuthState("idle");
   };
-  useEffect(()=>{
-    if(DEMO_MODE)return;
-    const s=document.createElement("script");
-    s.src="https://accounts.google.com/gsi/client";s.async=true;
-    s.onload=()=>window.google.accounts.id.initialize({client_id:config.GOOGLE_CLIENT_ID,callback:handleCred,auto_select:true});
-    document.head.appendChild(s);
-    return()=>document.head.removeChild(s);
-  },[handleCred,config]);
-  return{user,token,authState,signIn,signOut};
+  return{user,token,authState,signIn,signOut,getToken};
 }
 
-function useDrive(token,config){
+async function driveFetch(token,url,opts={}){
+  const r=await fetch(url,{...opts,headers:{Authorization:`Bearer ${token}`,...(opts.headers||{})}});
+  if(!r.ok)throw new Error("Drive "+r.status);
+  return r;
+}
+const driveEsc=s=>s.replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+async function driveAchar(token,query){
+  const r=await driveFetch(token,`${DRIVE_API}/files?q=${encodeURIComponent(query)}&fields=files(id)&pageSize=1`);
+  return (await r.json()).files?.[0]?.id||null;
+}
+async function driveCriarPasta(token,nome){
+  const existente=await driveAchar(token,`mimeType='application/vnd.google-apps.folder' and name='${driveEsc(nome)}' and 'root' in parents and trashed=false`);
+  if(existente)return existente;
+  const r=await driveFetch(token,`${DRIVE_API}/files?fields=id`,{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({name:nome,mimeType:"application/vnd.google-apps.folder"}),
+  });
+  return (await r.json()).id;
+}
+
+function useDrive(getToken,config){
   const [status,setStatus]=useState("idle");
+  const pastaRef=useRef(null);
+  const flash=(s,ms)=>{setStatus(s);if(ms)setTimeout(()=>setStatus(x=>x===s?"idle":x),ms);};
+
+  const pasta=async token=>{
+    if(!pastaRef.current)pastaRef.current=await driveCriarPasta(token,config.DRIVE_FOLDER_NAME);
+    return pastaRef.current;
+  };
+  const arquivo=async(token,pastaId)=>
+    driveAchar(token,`name='${driveEsc(config.DRIVE_FILE_NAME)}' and '${pastaId}' in parents and trashed=false`);
+
+  // Devolve true se salvou, false se falhou.
   const save=async data=>{
-    if(!token||token==="demo"){setStatus("saved");setTimeout(()=>setStatus("idle"),2000);return;}
+    if(DEMO_MODE){flash("saved",2000);return true;}
     setStatus("saving");
     try{
+      const token=await getToken();
+      if(!token)throw new Error("sem token");
+      const pastaId=await pasta(token);
       const body=JSON.stringify({...data,savedAt:new Date().toISOString()},null,2);
-      const sr=await fetch(`https://www.googleapis.com/drive/v3/files?q=name='${config.DRIVE_FILE_NAME}'`,{headers:{Authorization:`Bearer ${token}`}});
-      const sd=await sr.json();const eid=sd.files?.[0]?.id;
-      const meta=JSON.stringify({name:config.DRIVE_FILE_NAME,mimeType:"application/json"});
-      const form=new FormData();
-      form.append("metadata",new Blob([meta],{type:"application/json"}));
-      form.append("file",new Blob([body],{type:"application/json"}));
-      await fetch(eid?`https://www.googleapis.com/upload/drive/v3/files/${eid}?uploadType=multipart`:"https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",
-        {method:eid?"PATCH":"POST",headers:{Authorization:`Bearer ${token}`},body:form});
-      setStatus("saved");setTimeout(()=>setStatus("idle"),3000);
-    }catch{setStatus("error");setTimeout(()=>setStatus("idle"),3000);}
+      let id=await arquivo(token,pastaId);
+      if(!id){
+        const r=await driveFetch(token,`${DRIVE_API}/files?fields=id`,{
+          method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({name:config.DRIVE_FILE_NAME,mimeType:"application/json",parents:[pastaId]}),
+        });
+        id=(await r.json()).id;
+      }
+      await driveFetch(token,`${UPLOAD_API}/files/${id}?uploadType=media`,{
+        method:"PATCH",headers:{"Content-Type":"application/json"},body,
+      });
+      flash("saved",3000);return true;
+    }catch{flash("error",5000);return false;}
   };
+
+  // Devolve {ok:true,data} (data = null se ainda não existe backup) ou {ok:false}.
   const load=async()=>{
-    if(!token||token==="demo")return null;
+    if(DEMO_MODE)return{ok:true,data:null};
     try{
-      const sr=await fetch(`https://www.googleapis.com/drive/v3/files?q=name='${config.DRIVE_FILE_NAME}'`,{headers:{Authorization:`Bearer ${token}`}});
-      const sd=await sr.json();const id=sd.files?.[0]?.id;if(!id)return null;
-      return await(await fetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`,{headers:{Authorization:`Bearer ${token}`}})).json();
-    }catch{return null;}
+      const token=await getToken();
+      if(!token){flash("error",5000);return{ok:false};}
+      const pastaId=await pasta(token);
+      const id=await arquivo(token,pastaId);
+      if(!id)return{ok:true,data:null};
+      const r=await driveFetch(token,`${DRIVE_API}/files/${id}?alt=media`);
+      return{ok:true,data:await r.json()};
+    }catch{flash("error",5000);return{ok:false};}
   };
   return{driveStatus:status,save,load};
 }
@@ -542,10 +600,10 @@ function Sidebar({active,onNav,mobileOpen,onClose,user,onSignOut,driveStatus,onS
         <div style={{padding:"14px 16px",borderTop:`1px solid ${C.border}`}}>
           <button onClick={onSave} style={{
             width:"100%",padding:"9px",borderRadius:10,border:`1px solid ${C.border}`,
-            background:"transparent",color:driveStatus==="saved"?C.green:C.sub,fontSize:12,
+            background:"transparent",color:driveStatus==="saved"?C.green:driveStatus==="error"?C.red:C.sub,fontSize:12,
             display:"flex",alignItems:"center",justifyContent:"center",gap:6,marginBottom:10,
           }}>
-            {driveStatus==="saving"?<><Spinner/> Salvando...</>:driveStatus==="saved"?"✓ Salvo":"💾 Salvar no Drive"}
+            {driveStatus==="saving"?<><Spinner/> Salvando...</>:driveStatus==="saved"?"✓ Salvo":driveStatus==="error"?"⚠ Erro — tentar de novo":"💾 Salvar no Drive"}
           </button>
           {user&&(
             <div style={{display:"flex",alignItems:"center",gap:10}}>
@@ -577,17 +635,15 @@ function Topbar({onMenu}){
 // ══════════════════════════════════════════════════════════════════════════════
 // DASHBOARD — Pirâmide da Bola de Neve + Sinal dos Gestores
 // ══════════════════════════════════════════════════════════════════════════════
-function Dashboard({cadeia,onNav,marketData}){
+function Dashboard({cadeia,onNav,marketData,gestores={}}){
   const {playAguarda,agendaMes,loading,recarregar} = marketData;
   const mesAtual = new Date().getMonth();
 
   // Vendas de hoje nos gestores
-  const vendasHoje = Object.entries(GESTORES_DB)
-    .filter(([,g])=>g.hoje?.some(m=>m.acao==="Venda"))
-    .map(([ticker,g])=>({ticker,g}));
-  const comprasHoje = Object.entries(GESTORES_DB)
-    .filter(([,g])=>g.hoje?.some(m=>m.acao==="Compra"))
-    .map(([ticker,g])=>({ticker,g}));
+  // Insiders: ativos com movimento líquido no mês atual ou no anterior (dados mensais do Fundamentus)
+  const recentes = Object.values(gestores).filter(g=>g.recente);
+  const vendasHoje  = recentes.filter(g=>g.historico[0]?.acao==="Venda").map(g=>({ticker:g.ticker,g}));
+  const comprasHoje = recentes.filter(g=>g.historico[0]?.acao==="Compra").map(g=>({ticker:g.ticker,g}));
 
   // Próximos pagamentos da cadeia
   const proximosDaCadeia = cadeia.map(elo => {
@@ -615,18 +671,18 @@ function Dashboard({cadeia,onNav,marketData}){
         </button>
       </div>
 
-      {/* Sinal dos gestores do dia */}
+      {/* Sinal dos insiders (último mês) */}
       {(vendasHoje.length>0||comprasHoje.length>0)&&(
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:20}}>
           {comprasHoje.length>0&&(
             <div style={{padding:"12px 16px",background:C.greenBg,borderRadius:12,border:`1px solid ${C.green}33`}}>
               <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:8}}>
-                <span style={{fontSize:13,fontWeight:700,color:C.green}}>↑ Comprando hoje</span>
+                <span style={{fontSize:13,fontWeight:700,color:C.green}}>↑ Insiders comprando</span>
                 <LiveDot color={C.green}/>
               </div>
               {comprasHoje.slice(0,3).map(({ticker,g})=>(
                 <div key={ticker} style={{fontSize:12,color:C.sub,marginBottom:4}}>
-                  <span style={{fontWeight:700,color:C.green}}>{ticker}</span> · {g.hoje.find(m=>m.acao==="Compra")?.gestor}
+                  <span style={{fontWeight:700,color:C.green}}>{ticker}</span> · {g.historico[0].data} · {fmtQtd(g.historico[0].vol)} ações
                 </div>
               ))}
             </div>
@@ -634,12 +690,12 @@ function Dashboard({cadeia,onNav,marketData}){
           {vendasHoje.length>0&&(
             <div style={{padding:"12px 16px",background:C.redBg,borderRadius:12,border:`1px solid ${C.red}33`,animation:"flashRed 3s ease infinite"}}>
               <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:8}}>
-                <span style={{fontSize:13,fontWeight:700,color:C.red}}>↓ Vendendo hoje</span>
+                <span style={{fontSize:13,fontWeight:700,color:C.red}}>↓ Insiders vendendo</span>
                 <LiveDot color={C.red}/>
               </div>
               {vendasHoje.slice(0,3).map(({ticker,g})=>(
                 <div key={ticker} style={{fontSize:12,color:C.sub,marginBottom:4}}>
-                  <span style={{fontWeight:700,color:C.red}}>{ticker}</span> · {g.hoje.find(m=>m.acao==="Venda")?.gestor}
+                  <span style={{fontWeight:700,color:C.red}}>{ticker}</span> · {g.historico[0].data} · {fmtQtd(g.historico[0].vol)} ações
                 </div>
               ))}
             </div>
@@ -844,35 +900,14 @@ function Dashboard({cadeia,onNav,marketData}){
 // ══════════════════════════════════════════════════════════════════════════════
 // GESTORES — todos os ativos da B3 com movimentação, grid com payout + barra
 // ══════════════════════════════════════════════════════════════════════════════
-function Gestores({marketData={}}){
+function Gestores({gestores={},carteira=[]}){
   const [busca,setBusca]    = useState("");
   const [filtro,setFiltro]  = useState("todos"); // todos|compra|venda|neutro
   const [detalhe,setDetalhe]= useState(null);
 
-  // Mescla dados estáticos com dados reais do Fundamentus (quando disponíveis via marketData)
-  const {insiders:insidersReais={}} = (typeof marketData !== "undefined" ? marketData : {});
-  const todos = Object.entries(GESTORES_DB).map(([ticker,g])=>{
-    const real = insidersReais[ticker];
-    if (!real) return {ticker,...g};
-    // Dados reais sobrescrevem os estáticos
-    const movs = real.movimentacoes || [];
-    const hoje = movs.filter(m=>{
-      const [d,me,y] = (m.data||"").split("/");
-      const dt = new Date(y,me-1,d);
-      const now = new Date();
-      return dt.toDateString()===now.toDateString();
-    });
-    return {
-      ticker,
-      nome: g.nome,
-      trend: real.trend || g.trend,
-      saldo: g.saldo,
-      payout: g.payout,
-      msg: movs.length>0 ? `${movs[0].gestor} · ${movs[0].acao} · ${movs[0].qtd}` : g.msg,
-      hoje: hoje.map(m=>({acao:m.acao,vol:parseInt(m.qtd?.replace(/\./g,"")||0),gestor:m.gestor,hora:"—"})),
-      historico: movs.slice(0,10).map(m=>({data:m.data,acao:m.acao,vol:parseInt(m.qtd?.replace(/\./g,"")||0),gestor:m.gestor})),
-    };
-  });
+  // Dados reais de insiders (Fundamentus) para as ações da base e da carteira
+  const todos = Object.values(gestores);
+  const carregando = todos.filter(g=>g.status==="carregando").length;
   const lista = todos
     .filter(g => filtro==="todos"||g.trend===filtro)
     .filter(g => !busca || g.ticker.includes(busca.toUpperCase()) || g.nome.toLowerCase().includes(busca.toLowerCase()))
@@ -882,13 +917,10 @@ function Gestores({marketData={}}){
     });
 
   if(detalhe){
-    const g = GESTORES_DB[detalhe];
+    const g = gestores[detalhe];
     if(!g) return null;
     const totalCompras=g.historico.filter(m=>m.acao==="Compra").reduce((s,m)=>s+m.vol,0);
     const totalVendas =g.historico.filter(m=>m.acao==="Venda").reduce((s,m)=>s+m.vol,0);
-    const cotasTotal = (COTAS_TOTAL[detalhe]||1000)*1000;
-    const ativoBase = ACOES_BASE.find(a=>a.ticker===detalhe)||{acionistas:100000};
-    const concPct = Math.min((totalCompras+totalVendas)/cotasTotal*100*50, 99);
     return(
       <div className="page">
         <BackBtn onClick={()=>setDetalhe(null)}/>
@@ -903,79 +935,43 @@ function Gestores({marketData={}}){
           </div>
         </div>
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10,marginBottom:16}}>
-          <Card style={{padding:14}}><Lbl>Saldo período</Lbl><Val size={16} color={trendColor(g.trend)}>{g.saldo}</Val></Card>
-          <Card style={{padding:14,background:C.greenBg}}><Lbl>Total comprado</Lbl><Val size={16} color={C.green}>+{totalCompras.toLocaleString("pt-BR")}</Val></Card>
-          <Card style={{padding:14,background:C.redBg}}><Lbl>Total vendido</Lbl><Val size={16} color={C.red}>-{totalVendas.toLocaleString("pt-BR")}</Val></Card>
+          <Card style={{padding:14}}><Lbl>Saldo 3 meses</Lbl><Val size={16} color={trendColor(g.trend)}>{g.saldo}</Val></Card>
+          <Card style={{padding:14,background:C.greenBg}}><Lbl>Comprado (12 meses)</Lbl><Val size={16} color={C.green}>+{totalCompras.toLocaleString("pt-BR")}</Val></Card>
+          <Card style={{padding:14,background:C.redBg}}><Lbl>Vendido (12 meses)</Lbl><Val size={16} color={C.red}>-{totalVendas.toLocaleString("pt-BR")}</Val></Card>
         </div>
         <Card style={{padding:16,marginBottom:16}}>
-          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16}}>
-            <div>
-              <ProgressBar value={g.payout||0} max={100} color={g.payout>=80?C.green:g.payout>=50?C.yellow:C.red} label="Payout %"/>
-            </div>
-            <div>
-              <ProgressBar value={concPct} max={100} color={C.blue} label="Relevância da movimentação"/>
-            </div>
-          </div>
+          <ProgressBar value={g.payout||0} max={100} color={g.payout>=80?C.green:g.payout>=50?C.yellow:C.red} label="Payout %"/>
         </Card>
-        {g.hoje?.length>0&&(
-          <Card style={{marginBottom:14,padding:18,background:"#F5C84208",border:`1px solid ${C.yellow}33`}}>
-            <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:14}}>
-              <span style={{fontSize:12,fontWeight:700,color:C.yellow}}>⚡ Hoje</span><LiveDot color={C.yellow}/>
-            </div>
-            {g.hoje.map((m,i)=>(
-              <div key={i} style={{display:"flex",justifyContent:"space-between",padding:"8px 0",borderBottom:i<g.hoje.length-1?`1px solid ${C.border}`:"none"}}>
-                <div>
-                  <span style={{fontWeight:700,color:m.acao==="Compra"?C.green:C.red}}>{m.acao}</span>
-                  <span style={{fontSize:13,color:C.sub,marginLeft:8}}>{m.gestor} · {m.hora}</span>
-                </div>
-                <span style={{fontWeight:700,color:m.acao==="Compra"?C.green:C.red}}>{m.acao==="Compra"?"+":"-"}{m.vol.toLocaleString("pt-BR")}</span>
-              </div>
-            ))}
-          </Card>
-        )}
         <Card style={{padding:18}}>
-          <div style={{fontSize:12,color:C.sub,fontWeight:600,marginBottom:12}}>Histórico do mês</div>
+          <div style={{fontSize:12,color:C.sub,fontWeight:600,marginBottom:4}}>Saldo mensal de controladores e administradores</div>
+          <div style={{fontSize:11,color:C.muted,marginBottom:12}}>Fonte: Fundamentus (formulários da CVM). Cada linha é a compra ou venda líquida do mês.</div>
           {g.historico.length===0
-            ?<div style={{color:C.muted,fontSize:12,textAlign:"center",padding:"16px 0"}}>Sem transações no período.</div>
+            ?<div style={{color:C.muted,fontSize:12,textAlign:"center",padding:"16px 0"}}>{g.status==="ok"?"Sem movimentação de insiders no período.":g.msg}</div>
             :g.historico.map((m,i)=>(
               <div key={i} style={{display:"flex",justifyContent:"space-between",padding:"10px 0",borderBottom:i<g.historico.length-1?`1px solid ${C.border}`:"none"}}>
                 <div>
-                  <span style={{fontWeight:700,color:m.acao==="Compra"?C.green:C.red}}>{m.acao}</span>
-                  <span style={{fontSize:13,color:C.sub,marginLeft:8}}>{m.gestor} · {m.data}</span>
+                  <span style={{fontWeight:700,color:m.acao==="Compra"?C.green:C.red}}>{m.acao==="Compra"?"Comprou":"Vendeu"}</span>
+                  <span style={{fontSize:13,color:C.sub,marginLeft:8}}>{m.data}{m.preco?` · preço médio R$ ${m.preco.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}`:""}{m.valor?` · total R$ ${fmtQtd(m.valor)}`:""}</span>
                 </div>
                 <span style={{fontWeight:700,color:m.acao==="Compra"?C.green:C.red}}>{m.acao==="Compra"?"+":"-"}{m.vol.toLocaleString("pt-BR")}</span>
               </div>
             ))
           }
+          <a href={`https://www.fundamentus.com.br/insiders.php?papel=${detalhe}&tipo=1`} target="_blank" rel="noreferrer" style={{display:"inline-block",marginTop:12,fontSize:12,color:C.blue}}>Ver no Fundamentus ↗</a>
         </Card>
       </div>
     );
   }
 
-  const vendasHoje = lista.filter(g=>g.hoje?.some(m=>m.acao==="Venda"));
 
   return(
     <div className="page">
       <div style={{marginBottom:20}}>
         <div style={{fontSize:18,fontWeight:700,marginBottom:4}}>👁 Gestores</div>
-        <div style={{fontSize:12,color:C.sub}}>Movimentação de controladores e insiders em toda a B3</div>
+        <div style={{fontSize:12,color:C.sub}}>Compras e vendas de controladores e administradores (dados do Fundamentus)</div>
       </div>
 
-      {vendasHoje.length>0&&(
-        <div style={{marginBottom:18,padding:"12px 16px",background:C.redBg,border:`1px solid ${C.red}44`,borderRadius:12,animation:"flashRed 3s ease infinite"}}>
-          <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>
-            <span style={{fontWeight:700,color:C.red,fontSize:13}}>🚨 Vendas hoje</span><LiveDot color={C.red}/>
-          </div>
-          <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-            {vendasHoje.map(g=>g.hoje.filter(m=>m.acao==="Venda").map((m,i)=>(
-              <div key={`${g.ticker}-${i}`} style={{background:C.redBg,border:`1px solid ${C.red}33`,borderRadius:8,padding:"5px 10px"}}>
-                <span style={{fontWeight:700,color:C.red}}>{g.ticker}</span>
-                <span style={{fontSize:11,color:C.sub,marginLeft:6}}>{m.gestor} · {m.vol.toLocaleString("pt-BR")} · {m.hora}</span>
-              </div>
-            )))}
-          </div>
-        </div>
-      )}
+      {carregando>0&&<div style={{fontSize:12,color:C.muted,marginBottom:12}}>Carregando insiders de {carregando} ativos…</div>}
 
       {/* Busca e filtros */}
       <div style={{display:"flex",gap:8,marginBottom:16,flexWrap:"wrap"}}>
@@ -995,29 +991,25 @@ function Gestores({marketData={}}){
       {/* Grid de cards */}
       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))",gap:12}}>
         {lista.map((g,i)=>{
-          const cotasTotal = (COTAS_TOTAL[g.ticker]||1000)*1000;
-          const movTotal = g.historico.reduce((s,m)=>s+m.vol,0);
-          const concPct = Math.min((movTotal/cotasTotal)*100*50, 99);
           return(
             <div key={i} onClick={()=>setDetalhe(g.ticker)} style={{
-              background:C.card,border:`1px solid ${g.hoje?.length>0?trendColor(g.trend)+"44":C.border}`,
+              background:C.card,border:`1px solid ${g.recente?trendColor(g.trend)+"44":C.border}`,
               borderRadius:12,padding:"14px 16px",cursor:"pointer",
               transition:"border-color .15s,background .15s",
             }}
             onMouseEnter={e=>{e.currentTarget.style.borderColor=trendColor(g.trend)+"66";e.currentTarget.style.background=C.hover;}}
-            onMouseLeave={e=>{e.currentTarget.style.borderColor=g.hoje?.length>0?trendColor(g.trend)+"44":C.border;e.currentTarget.style.background=C.card;}}>
+            onMouseLeave={e=>{e.currentTarget.style.borderColor=g.recente?trendColor(g.trend)+"44":C.border;e.currentTarget.style.background=C.card;}}>
               {/* Header do card */}
               <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
                 <span style={{fontSize:16,color:trendColor(g.trend)}}>{trendIcon(g.trend)}</span>
                 <span style={{fontWeight:700,fontSize:14}}>{g.ticker}</span>
                 <span style={{background:trendColor(g.trend)+"18",color:trendColor(g.trend),fontSize:10,padding:"2px 7px",borderRadius:12,fontWeight:600}}>{trendLabel(g.trend)}</span>
-                {g.hoje?.length>0&&<span style={{background:C.yellowBg,color:C.yellow,fontSize:10,padding:"2px 7px",borderRadius:12,fontWeight:600}}>Hoje</span>}
+                {g.recente&&<span style={{background:C.yellowBg,color:C.yellow,fontSize:10,padding:"2px 7px",borderRadius:12,fontWeight:600}}>Recente</span>}
               </div>
               <div style={{fontSize:11,color:C.sub,marginBottom:10,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{g.msg}</div>
               {/* Barras */}
               <div style={{display:"flex",flexDirection:"column",gap:8}}>
                 <ProgressBar value={g.payout||0} max={100} color={g.payout>=80?C.green:g.payout>=50?C.yellow:C.red} label="Payout %"/>
-                <ProgressBar value={concPct} max={100} color={C.blue} label="Relevância da movimentação"/>
               </div>
               <div style={{marginTop:10,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
                 <span style={{fontSize:12,fontWeight:700,color:trendColor(g.trend)}}>{g.saldo}</span>
@@ -1145,7 +1137,7 @@ function Frequencia({carteira}){
 // ══════════════════════════════════════════════════════════════════════════════
 // BOLA DE NEVE — cadeia multinível com frações, sugestões automáticas, cronograma
 // ══════════════════════════════════════════════════════════════════════════════
-function BolaNeve({cadeia,setCadeia}){
+function BolaNeve({cadeia,setCadeia,gestores={}}){
   const [aporte,setAporte] = useState("50");
   const [busca,setBusca]   = useState("");
   const [aba,setAba]       = useState("cadeia"); // cadeia | sugestoes | cronograma
@@ -1364,7 +1356,7 @@ function BolaNeve({cadeia,setCadeia}){
           {sugestoes.map((a,i)=>{
             const cal = CALENDARIO_B3.find(c=>c.ticker===a.ticker);
             const proxPgto = cal?.meses.filter(m=>m.m>=mesAtual).sort((a,b)=>a.m-b.m)[0];
-            const g = GESTORES_DB[a.ticker];
+            const g = gestores[a.ticker];
             return(
               <div key={i} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:18}}>
                 <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}}>
@@ -1386,8 +1378,8 @@ function BolaNeve({cadeia,setCadeia}){
                   <div><div style={{fontSize:9,color:C.muted,marginBottom:2}}>FREQ.</div><div style={{fontSize:14,fontWeight:700,color:freqColor(a.freq)}}>{freqLabel(a.freq)}</div></div>
                 </div>
                 <ProgressBar value={a.payout||0} max={100} color={a.payout>=80?C.green:a.payout>=50?C.yellow:C.red} label="Payout %"/>
-                {g&&<div style={{marginTop:8,fontSize:11,color:trendColor(g.trend)}}>
-                  {trendIcon(g.trend)} Gestor: {trendLabel(g.trend)} · {g.saldo}
+                {g?.status==="ok"&&<div style={{marginTop:8,fontSize:11,color:trendColor(g.trend)}}>
+                  {trendIcon(g.trend)} Insiders: {trendLabel(g.trend)} · {g.saldo}
                 </div>}
                 {proxPgto&&(()=>{
                   const statusDC3 = calcStatusDataCom(proxPgto.dataCom);
@@ -1746,35 +1738,26 @@ function Carteira({carteira,setCarteira}){
 // ══════════════════════════════════════════════════════════════════════════════
 // CONFIG
 // ══════════════════════════════════════════════════════════════════════════════
-function Config({config,setConfig}){
-  const [form,setForm]=useState(config);
-  const [saved,setSaved]=useState(false);
-  const save=()=>{setConfig(form);setSaved(true);setTimeout(()=>setSaved(false),2000);};
-  const inp=(f,ph)=>(
-    <input value={form[f]||""} onChange={e=>setForm(x=>({...x,[f]:e.target.value}))} placeholder={ph}
-      style={{width:"100%",padding:"9px 12px",borderRadius:8,border:`1px solid ${C.border}`,background:C.bg,color:C.text,fontSize:13,marginTop:6}}/>
+function Config({config,user}){
+  const linha=(rot,val)=>(
+    <div style={{display:"flex",justifyContent:"space-between",gap:12,padding:"10px 0",borderBottom:`1px solid ${C.border}`,fontSize:13}}>
+      <span style={{color:C.sub}}>{rot}</span><span style={{fontWeight:600,textAlign:"right",wordBreak:"break-all"}}>{val}</span>
+    </div>
   );
   return(
     <div className="page">
       <div style={{fontSize:18,fontWeight:700,marginBottom:20}}>⚙️ Configurações</div>
-      <div style={{display:"flex",flexDirection:"column",gap:16}}>
-        <Card style={{padding:20}}>
-          <div style={{fontSize:14,fontWeight:700,marginBottom:16,color:C.green}}>Google OAuth</div>
-          <div style={{fontSize:12,color:C.sub}}>Google Client ID</div>
-          {inp("GOOGLE_CLIENT_ID","xxxxx.apps.googleusercontent.com")}
-          <div style={{fontSize:12,color:C.sub,marginTop:12}}>E-mail autorizado</div>
-          {inp("ALLOWED_EMAIL","seu@email.com")}
-        </Card>
-        <Card style={{padding:20}}>
-          <div style={{fontSize:14,fontWeight:700,marginBottom:16,color:C.blue}}>Google Drive</div>
-          <div style={{fontSize:12,color:C.sub}}>Nome do arquivo de backup</div>
-          {inp("DRIVE_FILE_NAME","bom-dia-dividendos-backup.json")}
-        </Card>
-      </div>
-      <div style={{marginTop:20,display:"flex",alignItems:"center",gap:12}}>
-        <button onClick={save} style={{padding:"11px 28px",borderRadius:10,border:"none",background:C.green,color:C.bg,fontWeight:700,fontSize:14}}>Salvar</button>
-        {saved&&<span style={{color:C.green,fontSize:13,fontWeight:600}}>✓ Salvo!</span>}
-      </div>
+      <Card style={{padding:20}}>
+        <div style={{fontSize:14,fontWeight:700,marginBottom:8,color:C.blue}}>Google Drive</div>
+        {DEMO_MODE
+          ?<div style={{fontSize:13,color:C.sub,lineHeight:1.7}}>Modo demonstração: o login com Google ainda não foi configurado, então a carteira não é salva.</div>
+          :<>
+            {linha("Conta",user?.email||"—")}
+            {linha("Pasta no Drive",config.DRIVE_FOLDER_NAME)}
+            {linha("Arquivo",config.DRIVE_FILE_NAME)}
+            <div style={{fontSize:12,color:C.muted,marginTop:12,lineHeight:1.6}}>A pasta é criada no seu Drive e não é compartilhada. O site só enxerga o que ele mesmo criou. A carteira é salva automaticamente alguns segundos depois de cada mudança.</div>
+          </>}
+      </Card>
     </div>
   );
 }
@@ -1792,10 +1775,26 @@ export default function App(){
   const [config,setConfig]     = useState(CONFIG_DEFAULT);
   // Estado da cadeia da Bola de Neve — salvo no Drive junto com a carteira
   const [cadeia,setCadeia]     = useState([]);
+  const [pronto,setPronto]     = useState(false);
 
-  const {user,token,authState,signIn,signOut} = useGoogleAuth(config);
-  const {driveStatus,save,load}               = useDrive(token,config);
+  const {user,authState,signIn,signOut,getToken} = useGoogleAuth(config);
+  const {driveStatus,save,load}                  = useDrive(getToken,config);
+  const carregouRef = useRef(false);   // só salva depois de ler o Drive, para não sobrescrever com dados vazios
+  const ultimoRef   = useRef("");      // último conteúdo salvo/lido
   const marketData                            = useMarketData(carteira);
+  const tickersInsiders = [...new Set([...ACOES_BASE.map(a=>a.ticker),...carteira.map(a=>a.ticker)])];
+  const insiders  = useInsiders(authState==="ok" ? tickersInsiders : []);
+  const gestores  = Object.fromEntries(tickersInsiders.map(t=>[t,montarGestor(t,insiders[t])]));
+
+  const carregar=()=>load().then(r=>{
+    if(!r.ok) return; // falhou ao ler: não ativa o salvamento automático
+    const d=r.data;
+    if(d?.carteira) setCarteira(d.carteira);
+    if(d?.cadeia)   setCadeia(d.cadeia);
+    ultimoRef.current=JSON.stringify({carteira:d?.carteira||CARTEIRA_INICIAL,cadeia:d?.cadeia||[]});
+    carregouRef.current=true;
+    setPronto(true);
+  });
 
   useEffect(()=>{
     const r=()=>setMobile(window.innerWidth<768);
@@ -1804,12 +1803,19 @@ export default function App(){
   },[]);
 
   useEffect(()=>{
-    if(authState==="ok") load().then(d=>{
-      if(d?.carteira) setCarteira(d.carteira);
-      if(d?.config)   setConfig(d.config);
-      if(d?.cadeia)   setCadeia(d.cadeia);
-    });
+    if(authState==="ok"&&!DEMO_MODE) carregar();
   },[authState]);
+
+  // Salvamento automático no Drive, 2s depois da última mudança
+  useEffect(()=>{
+    if(DEMO_MODE||!pronto) return;
+    const conteudo=JSON.stringify({carteira,cadeia});
+    if(conteudo===ultimoRef.current) return;
+    const t=setTimeout(async()=>{
+      if(await save({carteira,cadeia})) ultimoRef.current=conteudo;
+    },2000);
+    return()=>clearTimeout(t);
+  },[carteira,cadeia,pronto]);
 
   if(authState!=="ok") return <><style>{css}</style><LoginScreen authState={authState} signIn={signIn}/></>;
 
@@ -1822,15 +1828,15 @@ export default function App(){
       <Sidebar active={page} onNav={p=>{setPage(p);setMenu(false);}}
         mobileOpen={menu} onClose={()=>setMenu(false)}
         user={user} onSignOut={signOut}
-        driveStatus={driveStatus} onSave={()=>save({carteira,config,cadeia})}/>
+        driveStatus={driveStatus} onSave={async()=>{if(!DEMO_MODE&&!carregouRef.current){await carregar();return;} if(await save({carteira,cadeia})) ultimoRef.current=JSON.stringify({carteira,cadeia});}}/>
       <div style={{marginLeft:mobile?0:215,minHeight:"100vh",display:"flex",flexDirection:"column"}}>
         {mobile&&<Topbar onMenu={()=>setMenu(true)}/>}
         <main style={{flex:1,padding:mobile?"18px 16px":"32px 30px",width:"100%"}}>
           <Page
             carteira={carteira} setCarteira={setCarteira}
             cadeia={cadeia} setCadeia={setCadeia}
-            onNav={setPage} config={config} setConfig={setConfig}
-            marketData={marketData} insiders={marketData.insiders}
+            onNav={setPage} config={config} setConfig={setConfig} user={user}
+            marketData={marketData} gestores={gestores}
           />
         </main>
         <footer style={{padding:"12px 30px",borderTop:`1px solid ${C.border}`,fontSize:11,color:C.muted,display:"flex",justifyContent:"space-between"}}>
