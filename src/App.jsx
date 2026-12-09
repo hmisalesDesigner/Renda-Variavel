@@ -39,24 +39,12 @@ const css = `
   button { font-family:inherit; cursor:pointer; }
   input,select,textarea { font-family:inherit; }
   input:focus,select:focus,textarea:focus { outline:1.5px solid ${C.green}!important; }
+  @media (max-width:1100px){ .painel{ grid-template-columns:1fr!important; } }
 `;
 
 // ─── DADOS SIMULADOS ──────────────────────────────────────────────────────────
-const CARTEIRA_INICIAL = [  {ticker:"TAEE11",nome:"Taesa",          dy:10.2,payout:95, meses:[{m:0,dataCom:"10/01",pgto:"25/01",val:0.29},{m:3,dataCom:"10/04",pgto:"25/04",val:0.29},{m:6,dataCom:"10/07",pgto:"25/07",val:0.31},{m:9,dataCom:"10/10",pgto:"25/10",val:0.31}]},
-  {ticker:"SAPR11",nome:"Sanepar",        dy:8.1, payout:55, meses:[{m:0,dataCom:"05/01",pgto:"20/01",val:0.42},{m:3,dataCom:"05/04",pgto:"20/04",val:0.42},{m:6,dataCom:"05/07",pgto:"20/07",val:0.45},{m:9,dataCom:"05/10",pgto:"20/10",val:0.45}]},
-  {ticker:"BBSE3", nome:"BB Seguridade",  dy:9.6, payout:90, meses:[{m:0,dataCom:"08/01",pgto:"22/01",val:0.54},{m:1,dataCom:"08/02",pgto:"22/02",val:0.54},{m:2,dataCom:"08/03",pgto:"22/03",val:0.54},{m:3,dataCom:"08/04",pgto:"22/04",val:0.58},{m:4,dataCom:"08/05",pgto:"22/05",val:0.58},{m:5,dataCom:"08/06",pgto:"22/06",val:0.58},{m:6,dataCom:"08/07",pgto:"22/07",val:0.58},{m:7,dataCom:"08/08",pgto:"22/08",val:0.58},{m:8,dataCom:"08/09",pgto:"22/09",val:0.58},{m:9,dataCom:"08/10",pgto:"22/10",val:0.58},{m:10,dataCom:"08/11",pgto:"22/11",val:0.58},{m:11,dataCom:"08/12",pgto:"22/12",val:0.58}]},
-  {ticker:"SANB11",nome:"Santander BR",   dy:8.2, payout:75, meses:[{m:0,dataCom:"05/01",pgto:"20/01",val:0.37},{m:1,dataCom:"05/02",pgto:"20/02",val:0.37},{m:2,dataCom:"05/03",pgto:"20/03",val:0.37},{m:3,dataCom:"05/04",pgto:"20/04",val:0.39},{m:4,dataCom:"05/05",pgto:"20/05",val:0.39},{m:5,dataCom:"05/06",pgto:"20/06",val:0.39},{m:6,dataCom:"05/07",pgto:"20/07",val:0.39},{m:7,dataCom:"05/08",pgto:"20/08",val:0.39},{m:8,dataCom:"05/09",pgto:"20/09",val:0.39},{m:9,dataCom:"05/10",pgto:"20/10",val:0.39},{m:10,dataCom:"05/11",pgto:"20/11",val:0.39},{m:11,dataCom:"05/12",pgto:"20/12",val:0.39}]},
-  {ticker:"KLBN11",nome:"Klabin",         dy:5.4, payout:65, meses:[{m:0,dataCom:"03/01",pgto:"17/01",val:0.18},{m:1,dataCom:"03/02",pgto:"17/02",val:0.18},{m:2,dataCom:"03/03",pgto:"17/03",val:0.18},{m:3,dataCom:"03/04",pgto:"17/04",val:0.20},{m:4,dataCom:"03/05",pgto:"17/05",val:0.20},{m:5,dataCom:"03/06",pgto:"17/06",val:0.20},{m:6,dataCom:"03/07",pgto:"17/07",val:0.20},{m:7,dataCom:"03/08",pgto:"17/08",val:0.20},{m:8,dataCom:"03/09",pgto:"17/09",val:0.20},{m:9,dataCom:"03/10",pgto:"17/10",val:0.20},{m:10,dataCom:"03/11",pgto:"17/11",val:0.20},{m:11,dataCom:"03/12",pgto:"17/12",val:0.20}]},
-  {ticker:"CMIG4", nome:"Cemig PN",       dy:11.4,payout:82, meses:[{m:2,dataCom:"10/03",pgto:"25/03",val:0.29},{m:5,dataCom:"10/06",pgto:"25/06",val:0.29},{m:8,dataCom:"10/09",pgto:"25/09",val:0.29},{m:11,dataCom:"10/12",pgto:"26/12",val:0.29}]},
-  {ticker:"CPFE3", nome:"CPFL Energia",   dy:8.7, payout:72, meses:[{m:2,dataCom:"12/03",pgto:"27/03",val:0.76},{m:5,dataCom:"12/06",pgto:"27/06",val:0.76},{m:8,dataCom:"12/09",pgto:"27/09",val:0.79},{m:11,dataCom:"12/12",pgto:"27/12",val:0.79}]},
-  {ticker:"ODPV3", nome:"Odontoprev",     dy:7.8, payout:85, meses:[{m:2,dataCom:"08/03",pgto:"22/03",val:0.27},{m:5,dataCom:"08/06",pgto:"22/06",val:0.27},{m:8,dataCom:"08/09",pgto:"22/09",val:0.28},{m:11,dataCom:"08/12",pgto:"22/12",val:0.28}]},
-  {ticker:"PSSA3", nome:"Porto Seguro",   dy:6.2, payout:60, meses:[{m:2,dataCom:"10/03",pgto:"25/03",val:0.93},{m:5,dataCom:"10/06",pgto:"25/06",val:0.93},{m:8,dataCom:"10/09",pgto:"25/09",val:0.95},{m:11,dataCom:"10/12",pgto:"26/12",val:0.95}]},
-  {ticker:"CXSE3", nome:"Caixa Seguridade",dy:9.3,payout:88,meses:[{m:2,dataCom:"05/03",pgto:"20/03",val:0.34},{m:5,dataCom:"05/06",pgto:"20/06",val:0.34},{m:8,dataCom:"05/09",pgto:"20/09",val:0.36},{m:11,dataCom:"05/12",pgto:"20/12",val:0.36}]},
-  {ticker:"TAEE11",nome:"Taesa",          dy:10.2,payout:95, meses:[{m:0,dataCom:"10/01",pgto:"25/01",val:0.29},{m:3,dataCom:"10/04",pgto:"25/04",val:0.29},{m:6,dataCom:"10/07",pgto:"25/07",val:0.31},{m:9,dataCom:"10/10",pgto:"25/10",val:0.31}]},
-  {ticker:"SAPR11",nome:"Sanepar",        dy:8.1, payout:55, meses:[{m:0,dataCom:"05/01",pgto:"20/01",val:0.42},{m:3,dataCom:"05/04",pgto:"20/04",val:0.42},{m:6,dataCom:"05/07",pgto:"20/07",val:0.45},{m:9,dataCom:"05/10",pgto:"20/10",val:0.45}]},
-  {ticker:"SANB11",nome:"Santander BR",   dy:8.2, payout:75, meses:[{m:0,dataCom:"05/01",pgto:"20/01",val:0.37},{m:1,dataCom:"05/02",pgto:"20/02",val:0.37},{m:2,dataCom:"05/03",pgto:"20/03",val:0.37},{m:3,dataCom:"05/04",pgto:"20/04",val:0.39},{m:4,dataCom:"05/05",pgto:"20/05",val:0.39},{m:5,dataCom:"05/06",pgto:"20/06",val:0.39},{m:6,dataCom:"05/07",pgto:"20/07",val:0.39},{m:7,dataCom:"05/08",pgto:"20/08",val:0.39},{m:8,dataCom:"05/09",pgto:"20/09",val:0.39},{m:9,dataCom:"05/10",pgto:"20/10",val:0.39},{m:10,dataCom:"05/11",pgto:"20/11",val:0.39},{m:11,dataCom:"05/12",pgto:"20/12",val:0.39}]},
-  {ticker:"KLBN11",nome:"Klabin",         dy:5.4, payout:65, meses:[{m:0,dataCom:"03/01",pgto:"17/01",val:0.18},{m:1,dataCom:"03/02",pgto:"17/02",val:0.18},{m:2,dataCom:"03/03",pgto:"17/03",val:0.18},{m:3,dataCom:"03/04",pgto:"17/04",val:0.20},{m:4,dataCom:"03/05",pgto:"17/05",val:0.20},{m:5,dataCom:"03/06",pgto:"17/06",val:0.20},{m:6,dataCom:"03/07",pgto:"17/07",val:0.20},{m:7,dataCom:"03/08",pgto:"17/08",val:0.20},{m:8,dataCom:"03/09",pgto:"17/09",val:0.20},{m:9,dataCom:"03/10",pgto:"17/10",val:0.20},{m:10,dataCom:"03/11",pgto:"17/11",val:0.20},{m:11,dataCom:"03/12",pgto:"17/12",val:0.20}]},
-];
+const CARTEIRA_INICIAL = []; // a carteira começa vazia; os ativos entram pela aba Carteira
+
 
 const MESES = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
 
@@ -633,263 +621,382 @@ function Topbar({onMenu}){
 
 
 // ══════════════════════════════════════════════════════════════════════════════
-// DASHBOARD — Pirâmide da Bola de Neve + Sinal dos Gestores
+// PAINEL — próximos pagamentos reais (PlayInvest via Worker), foco em energia
 // ══════════════════════════════════════════════════════════════════════════════
-function Dashboard({cadeia,onNav,marketData,gestores={}}){
-  const {playAguarda,agendaMes,loading,recarregar} = marketData;
-  const mesAtual = new Date().getMonth();
 
-  // Vendas de hoje nos gestores
-  // Insiders: ativos com movimento líquido no mês atual ou no anterior (dados mensais do Fundamentus)
-  const recentes = Object.values(gestores).filter(g=>g.recente);
-  const vendasHoje  = recentes.filter(g=>g.historico[0]?.acao==="Venda").map(g=>({ticker:g.ticker,g}));
-  const comprasHoje = recentes.filter(g=>g.historico[0]?.acao==="Compra").map(g=>({ticker:g.ticker,g}));
+// Segmentos do setor elétrico. Um ativo pode estar em mais de um (empresas integradas).
+const SETORES = {
+  TAEE11:{nome:"Taesa",              seg:["transmissao"]},
+  ISAE4: {nome:"ISA Energia (ex-CTEEP)", seg:["transmissao"]},
+  ISAE3: {nome:"ISA Energia (ex-CTEEP)", seg:["transmissao"]},
+  ALUP11:{nome:"Alupar",             seg:["transmissao"]},
+  EQTL3: {nome:"Equatorial",         seg:["distribuicao"]},
+  ENGI11:{nome:"Energisa",           seg:["distribuicao"]},
+  NEOE3: {nome:"Neoenergia",         seg:["distribuicao","transmissao"]},
+  CPFE3: {nome:"CPFL Energia",       seg:["distribuicao"]},
+  CMIG4: {nome:"Cemig",              seg:["distribuicao","transmissao"]},
+  CPLE6: {nome:"Copel",              seg:["distribuicao","transmissao"]},
+  ELET3: {nome:"Eletrobras",         seg:["transmissao"]},
+  EGIE3: {nome:"Engie Brasil",       seg:["geracao"]},
+};
+const SEG_LABEL = {transmissao:"Transmissão", distribuicao:"Distribuição", geracao:"Geração"};
+const ENERGIA = Object.keys(SETORES);
 
-  // Próximos pagamentos da cadeia
-  const proximosDaCadeia = cadeia.map(elo => {
-    const cal = CALENDARIO_B3.find(a=>a.ticker===elo.ticker);
-    if(!cal) return null;
-    const futuros = cal.meses.filter(m=>m.m>=mesAtual).sort((a,b)=>a.m-b.m);
-    const proximo = futuros[0] || cal.meses[0];
-    if(!proximo) return null;
-    const divEsperado = elo.fracoes * proximo.val;
-    return {...elo, proximo, divEsperado, nomeCal:cal.nome};
-  }).filter(Boolean);
+const dataBR = s => {                       // "12/12/2026" -> Date (meio-dia, evita fuso)
+  const [d,m,a] = String(s||"").split("/").map(Number);
+  return (d&&m&&a) ? new Date(a,m-1,d,12) : null;
+};
+const diasAte = dt => Math.round((dt - new Date(new Date().setHours(12,0,0,0)))/86400000);
+
+// Busca o histórico de proventos dos ativos e separa o que ainda está por vir.
+// Cada item do histórico: {dataCom:"12/12/2026", valor:0.3026, pagamento:"30/12/2026", tipo:"DIV"|"JCP"}
+function useAgenda(tickers){
+  const [hist,setHist]   = useState({});    // ticker -> lista (null = falhou)
+  const [carregando,setCarregando] = useState(false);
+  const pedidos = useRef(new Set());
+  const chave = tickers.join(",");
+
+  const buscar = useCallback(async (forcar=false)=>{
+    if(forcar) pedidos.current.clear();
+    const fila = tickers.filter(t=>!pedidos.current.has(t));
+    if(!fila.length) return;
+    fila.forEach(t=>pedidos.current.add(t));
+    setCarregando(true);
+    const worker = async()=>{
+      while(fila.length){
+        const t = fila.shift();
+        const h = await fetchPlayInvestDividendos(t);
+        setHist(d=>({...d,[t]:h&&h.length?h:null}));
+      }
+    };
+    await Promise.all([worker(),worker(),worker(),worker()]);
+    setCarregando(false);
+  },[chave]);
+
+  useEffect(()=>{ buscar(); },[buscar]);
+
+  // Resumo por ativo: próximo evento, recorrência e total pago nos últimos 12 meses
+  const ativos = tickers.map(ticker=>{
+    const h = hist[ticker];
+    const info = SETORES[ticker] || {nome:ACOES_BASE.find(a=>a.ticker===ticker)?.nome||ticker, seg:[]};
+    if(h===undefined) return {ticker,...info,status:"carregando",eventos:[]};
+    if(h===null)      return {ticker,...info,status:"vazio",eventos:[]};
+
+    const eventos = h.map(p=>({
+      ticker, nome:info.nome, seg:info.seg,
+      dataCom:p.dataCom, pagamento:p.pagamento, valor:Number(p.valor)||0, tipo:p.tipo||"DIV",
+      dtCom:dataBR(p.dataCom), dtPgto:dataBR(p.pagamento),
+    })).filter(e=>e.dtCom);
+
+    const hoje = new Date(new Date().setHours(12,0,0,0));
+    const umAno = new Date(hoje.getFullYear()-1, hoje.getMonth(), hoje.getDate(), 12);
+    const ultimos12 = eventos.filter(e=>e.dtCom>=umAno && e.dtCom<=hoje);
+    // "A caminho": data-com ainda não passou, ou já passou mas o pagamento ainda não
+    const futuros = eventos
+      .filter(e=> e.dtCom>=hoje || (e.dtPgto && e.dtPgto>=hoje))
+      .sort((a,b)=>a.dtCom-b.dtCom);
+
+    return {
+      ticker, ...info, status:"ok", eventos, futuros,
+      proximo: futuros[0] || null,
+      ultimo: eventos.sort((a,b)=>b.dtCom-a.dtCom)[0] || null,
+      recorrencia: ultimos12.length,
+      pago12m: ultimos12.reduce((s,e)=>s+e.valor,0),
+    };
+  });
+
+  return {ativos, carregando, recarregar:()=>buscar(true)};
+}
+
+function Chip({ativo,onClick,children}){
+  return(
+    <button onClick={onClick} style={{
+      padding:"7px 15px",borderRadius:20,fontSize:12,fontWeight:ativo?700:500,
+      border:`1px solid ${ativo?C.blue:C.border}`,
+      background:ativo?C.blueBg:"transparent", color:ativo?C.blue:C.sub,
+      transition:"border-color .18s,background .18s",
+    }}>{children}</button>
+  );
+}
+
+const SegBadge = ({seg}) => seg.length===0 ? null : (
+  <span style={{fontSize:10,fontWeight:600,color:C.purple,background:C.purpleBg,
+    border:`1px solid ${C.purple}33`,padding:"2px 8px",borderRadius:20,whiteSpace:"nowrap"}}>
+    {seg.map(s=>SEG_LABEL[s]).join(" · ")}
+  </span>
+);
+
+const TipoBadge = ({tipo}) => (
+  <span style={{fontSize:10,fontWeight:600,padding:"2px 7px",borderRadius:5,
+    color:tipo==="JCP"?C.yellow:C.green, background:tipo==="JCP"?C.yellowBg:C.greenBg}}>{tipo}</span>
+);
+
+// Cartão de destaque: a data-com mais próxima de todas
+function Destaque({ev,onNav}){
+  const dias = diasAte(ev.dtCom);
+  const passou = dias<0;
+  const cor = passou?C.blue:dias<=5?C.green:C.purple;
+  return(
+    <div style={{
+      borderRadius:18,padding:"22px 24px",marginBottom:18,
+      background:`linear-gradient(135deg, ${cor}22 0%, ${C.card} 60%)`,
+      border:`1px solid ${cor}44`,
+    }}>
+      <div style={{fontSize:11,fontWeight:700,color:cor,letterSpacing:.6,marginBottom:12}}>
+        {passou ? "PAGAMENTO A CAMINHO" : dias===0 ? "ÚLTIMO DIA PARA COMPRAR" : "PRÓXIMA DATA-COM"}
+      </div>
+      <div style={{display:"flex",alignItems:"center",gap:12,flexWrap:"wrap",marginBottom:16}}>
+        <span style={{fontSize:28,fontWeight:800}}>{ev.ticker}</span>
+        <span style={{fontSize:14,color:C.sub}}>{ev.nome}</span>
+        <SegBadge seg={ev.seg}/>
+        <TipoBadge tipo={ev.tipo}/>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(120px,1fr))",gap:14}}>
+        <div>
+          <Lbl>Por cota</Lbl>
+          <Val size={22} color={C.green}>R$ {fmt(ev.valor)}</Val>
+        </div>
+        <div>
+          <Lbl>Data-com</Lbl>
+          <Val size={16}>{ev.dataCom}</Val>
+          <div style={{fontSize:11,color:cor,marginTop:3}}>
+            {passou ? "já passou" : dias===0 ? "é hoje" : dias===1 ? "amanhã" : `em ${dias} dias`}
+          </div>
+        </div>
+        <div>
+          <Lbl>Pagamento</Lbl>
+          <Val size={16}>{ev.pagamento||"a definir"}</Val>
+          {ev.dtPgto&&<div style={{fontSize:11,color:C.sub,marginTop:3}}>em {diasAte(ev.dtPgto)} dias</div>}
+        </div>
+      </div>
+      <div style={{fontSize:11,color:C.muted,marginTop:14,lineHeight:1.6}}>
+        Para receber este provento é preciso ter a ação na carteira no fim do dia da data-com.
+      </div>
+      <button onClick={()=>onNav("bolaneve")} style={{
+        marginTop:14,padding:"10px 22px",borderRadius:10,border:"none",
+        background:cor,color:C.bg,fontWeight:700,fontSize:13,
+      }}>Levar para a Bola de Neve →</button>
+    </div>
+  );
+}
+
+function CardAtivo({a,onClick}){
+  const p = a.proximo;
+  const dias = p ? diasAte(p.dtCom) : null;
+  const perto = dias!==null && dias>=0 && dias<=7;
+  return(
+    <div onClick={onClick} style={{
+      background:C.card,border:`1px solid ${perto?C.green+"55":C.border}`,borderRadius:14,
+      padding:"16px 18px",cursor:"pointer",transition:"border-color .18s,background .18s",
+    }}
+    onMouseEnter={e=>{e.currentTarget.style.background=C.hover;}}
+    onMouseLeave={e=>{e.currentTarget.style.background=C.card;}}>
+      <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4,flexWrap:"wrap"}}>
+        <span style={{fontWeight:700,fontSize:15}}>{a.ticker}</span>
+        {p&&<TipoBadge tipo={p.tipo}/>}
+        {perto&&<span style={{fontSize:10,fontWeight:700,color:C.green,background:C.greenBg,padding:"2px 7px",borderRadius:5}}>
+          {dias===0?"hoje":`${dias}d`}
+        </span>}
+      </div>
+      <div style={{fontSize:11,color:C.sub,marginBottom:10,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{a.nome}</div>
+      <SegBadge seg={a.seg}/>
+
+      {a.status==="carregando"&&<div style={{fontSize:12,color:C.muted,marginTop:12}}>Carregando…</div>}
+      {a.status==="vazio"&&<div style={{fontSize:12,color:C.muted,marginTop:12}}>Sem dados no Fundamentus/PlayInvest</div>}
+
+      {a.status==="ok"&&(
+        <div style={{marginTop:12}}>
+          {p?(
+            <>
+              <div style={{display:"flex",justifyContent:"space-between",fontSize:12,marginBottom:5}}>
+                <span style={{color:C.sub}}>Data-com</span><span style={{fontWeight:600}}>{p.dataCom}</span>
+              </div>
+              <div style={{display:"flex",justifyContent:"space-between",fontSize:12,marginBottom:5}}>
+                <span style={{color:C.sub}}>Pagamento</span><span style={{fontWeight:600}}>{p.pagamento||"a definir"}</span>
+              </div>
+              <div style={{display:"flex",justifyContent:"space-between",fontSize:12}}>
+                <span style={{color:C.sub}}>Por cota</span><span style={{fontWeight:700,color:C.green}}>R$ {fmt(p.valor)}</span>
+              </div>
+            </>
+          ):(
+            <div style={{fontSize:12,color:C.muted}}>
+              Nenhum provento anunciado{a.ultimo?` · último: ${a.ultimo.dataCom}`:""}
+            </div>
+          )}
+          <div style={{marginTop:12,paddingTop:10,borderTop:`1px solid ${C.border}`,fontSize:11,color:C.sub,display:"flex",justifyContent:"space-between",gap:8}}>
+            <span>{a.recorrencia} pagto{a.recorrencia===1?"":"s"} em 12 meses</span>
+            <span style={{color:C.text,fontWeight:600}}>R$ {fmt(a.pago12m)}/cota</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Dashboard({cadeia,carteira=[],onNav,marketData,gestores={}}){
+  const [filtro,setFiltro] = useState("todos"); // todos|transmissao|distribuicao|carteira
+  const [detalhe,setDetalhe] = useState(null);
+  const {playAguarda,loading,recarregar:recarregarMercado} = marketData;
+
+  const tickersCarteira = [...new Set(carteira.map(a=>a.ticker).filter(Boolean))];
+  const tickers = [...new Set([...ENERGIA, ...tickersCarteira, ...cadeia.map(e=>e.ticker)])];
+  const {ativos,carregando,recarregar} = useAgenda(tickers);
+
+  const visiveis = ativos.filter(a=>{
+    if(filtro==="carteira") return tickersCarteira.includes(a.ticker);
+    if(filtro==="todos")    return true;
+    return a.seg.includes(filtro);
+  });
+
+  // Ordena: quem tem data-com mais próxima primeiro; sem data, maior valor pago em 12 meses
+  const ordenados = [...visiveis].sort((a,b)=>{
+    if(a.proximo && b.proximo) return a.proximo.dtCom - b.proximo.dtCom;
+    if(a.proximo) return -1;
+    if(b.proximo) return 1;
+    return (b.pago12m||0)-(a.pago12m||0);
+  });
+
+  const destaque = ordenados.find(a=>a.proximo)?.proximo || null;
+  const comData  = ordenados.filter(a=>a.proximo).length;
+
+  const hoje = new Date();
+  const saudacao = hoje.getHours()<12 ? "Bom dia" : hoje.getHours()<18 ? "Boa tarde" : "Boa noite";
+  const insidersRecentes = Object.values(gestores).filter(g=>g.recente);
+
+  if(detalhe){
+    const a = ativos.find(x=>x.ticker===detalhe);
+    if(!a) return null;
+    const g = gestores[detalhe];
+    return(
+      <div className="page">
+        <BackBtn onClick={()=>setDetalhe(null)}/>
+        <div style={{display:"flex",alignItems:"center",gap:12,flexWrap:"wrap",marginBottom:6}}>
+          <h2 style={{fontSize:24,fontWeight:800}}>{a.ticker}</h2>
+          <span style={{fontSize:14,color:C.sub}}>{a.nome}</span>
+          <SegBadge seg={a.seg}/>
+        </div>
+        <div style={{fontSize:12,color:C.muted,marginBottom:18}}>
+          {a.recorrencia} pagamentos nos últimos 12 meses · R$ {fmt(a.pago12m)} por cota no período
+        </div>
+        {a.proximo&&<Destaque ev={a.proximo} onNav={onNav}/>}
+        <Card style={{padding:18,marginBottom:16}}>
+          <div style={{fontSize:13,fontWeight:700,marginBottom:4}}>Histórico de proventos</div>
+          <div style={{fontSize:11,color:C.muted,marginBottom:12}}>Fonte: PlayInvest, pelo seu proxy</div>
+          {(a.eventos||[]).slice(0,14).map((e,i)=>(
+            <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,padding:"9px 0",borderBottom:i<13?`1px solid ${C.border}`:"none"}}>
+              <div style={{display:"flex",alignItems:"center",gap:8}}>
+                <TipoBadge tipo={e.tipo}/>
+                <span style={{fontSize:12,color:C.sub}}>data-com {e.dataCom} · pgto {e.pagamento||"—"}</span>
+              </div>
+              <span style={{fontWeight:700,fontSize:13,color:C.green}}>R$ {fmt(e.valor)}</span>
+            </div>
+          ))}
+          {(!a.eventos||a.eventos.length===0)&&<div style={{color:C.muted,fontSize:12,padding:"14px 0"}}>Sem histórico disponível.</div>}
+        </Card>
+        <Card style={{padding:18}}>
+          <div style={{fontSize:13,fontWeight:700,marginBottom:10}}>👁 Insiders</div>
+          {g?.status==="ok"
+            ? <div style={{fontSize:12,color:trendColor(g.trend)}}>{trendIcon(g.trend)} {g.msg} · {g.saldo}</div>
+            : <div style={{fontSize:12,color:C.muted}}>{g?.msg||"Sem dados de insiders para este ativo."}</div>}
+          <button onClick={()=>onNav("gestores")} style={{marginTop:12,padding:"8px 16px",borderRadius:9,border:`1px solid ${C.border}`,background:"transparent",color:C.sub,fontSize:12}}>Ver todos os gestores →</button>
+        </Card>
+      </div>
+    );
+  }
 
   return(
     <div className="page">
-      {/* Header */}
-      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:24}}>
+      {/* Cabeçalho */}
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:12,flexWrap:"wrap",marginBottom:20}}>
         <div>
-          <div style={{fontSize:20,fontWeight:700}}>☀️ Bom Dia</div>
-          <div style={{fontSize:12,color:C.sub}}>
-            {new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}
+          <div style={{fontSize:22,fontWeight:800}}>☀️ {saudacao}</div>
+          <div style={{fontSize:12,color:C.sub,marginTop:4}}>
+            {hoje.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}
+            {comData>0&&` · ${comData} ativo${comData===1?"":"s"} com provento a caminho`}
           </div>
         </div>
-        <button onClick={recarregar} style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:8,padding:"7px 14px",color:C.sub,fontSize:12,display:"flex",alignItems:"center",gap:6}}>
-          🔄 Atualizar
-        </button>
+        <button onClick={()=>{recarregar();recarregarMercado();}} disabled={carregando||loading} style={{
+          padding:"9px 18px",borderRadius:10,border:`1px solid ${C.border}`,background:C.card,
+          color:carregando||loading?C.muted:C.text,fontSize:12,fontWeight:600,display:"flex",alignItems:"center",gap:7,
+        }}>{carregando||loading?<><Spinner/> Atualizando…</>:"🔄 Atualizar"}</button>
       </div>
 
-      {/* Sinal dos insiders (último mês) */}
-      {(vendasHoje.length>0||comprasHoje.length>0)&&(
-        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:20}}>
-          {comprasHoje.length>0&&(
-            <div style={{padding:"12px 16px",background:C.greenBg,borderRadius:12,border:`1px solid ${C.green}33`}}>
-              <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:8}}>
-                <span style={{fontSize:13,fontWeight:700,color:C.green}}>↑ Insiders comprando</span>
-                <LiveDot color={C.green}/>
-              </div>
-              {comprasHoje.slice(0,3).map(({ticker,g})=>(
-                <div key={ticker} style={{fontSize:12,color:C.sub,marginBottom:4}}>
-                  <span style={{fontWeight:700,color:C.green}}>{ticker}</span> · {g.historico[0].data} · {fmtQtd(g.historico[0].vol)} ações
-                </div>
-              ))}
-            </div>
-          )}
-          {vendasHoje.length>0&&(
-            <div style={{padding:"12px 16px",background:C.redBg,borderRadius:12,border:`1px solid ${C.red}33`,animation:"flashRed 3s ease infinite"}}>
-              <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:8}}>
-                <span style={{fontSize:13,fontWeight:700,color:C.red}}>↓ Insiders vendendo</span>
-                <LiveDot color={C.red}/>
-              </div>
-              {vendasHoje.slice(0,3).map(({ticker,g})=>(
-                <div key={ticker} style={{fontSize:12,color:C.sub,marginBottom:4}}>
-                  <span style={{fontWeight:700,color:C.red}}>{ticker}</span> · {g.historico[0].data} · {fmtQtd(g.historico[0].vol)} ações
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+      <div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,290px)",gap:18,alignItems:"start"}} className="painel">
+        {/* Coluna central */}
+        <div style={{minWidth:0}}>
+          {destaque && <Destaque ev={destaque} onNav={onNav}/>}
 
-      {/* Pirâmide da Bola de Neve */}
-      <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:16,padding:24,marginBottom:20}}>
-        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:20}}>
-          <div>
-            <div style={{fontSize:15,fontWeight:700}}>❄️ Pirâmide da Bola de Neve</div>
-            <div style={{fontSize:12,color:C.sub,marginTop:2}}>Cada nível alimenta o próximo automaticamente</div>
+          <div style={{display:"flex",gap:8,marginBottom:14,flexWrap:"wrap"}}>
+            <Chip ativo={filtro==="todos"}        onClick={()=>setFiltro("todos")}>Todos</Chip>
+            <Chip ativo={filtro==="transmissao"}  onClick={()=>setFiltro("transmissao")}>Transmissão</Chip>
+            <Chip ativo={filtro==="distribuicao"} onClick={()=>setFiltro("distribuicao")}>Distribuição</Chip>
+            <Chip ativo={filtro==="carteira"}     onClick={()=>setFiltro("carteira")}>Minha carteira</Chip>
           </div>
-          <button onClick={()=>onNav("bolaneve")} style={{padding:"6px 14px",borderRadius:8,border:`1px solid ${C.green}`,background:C.greenBg,color:C.green,fontSize:12,fontWeight:600}}>
-            Gerenciar →
-          </button>
+
+          {ordenados.length===0?(
+            <Card style={{padding:30,textAlign:"center"}}>
+              <div style={{fontSize:13,color:C.sub}}>
+                {filtro==="carteira"?"Sua carteira está vazia. Adicione ativos na aba Carteira.":"Nenhum ativo neste filtro."}
+              </div>
+            </Card>
+          ):(
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(230px,1fr))",gap:12}}>
+              {ordenados.map(a=><CardAtivo key={a.ticker} a={a} onClick={()=>setDetalhe(a.ticker)}/>)}
+            </div>
+          )}
         </div>
 
-        {cadeia.length===0?(
-          <div style={{textAlign:"center",padding:"40px 0",color:C.muted}}>
-            <div style={{fontSize:36,marginBottom:12}}>🌱</div>
-            <div style={{fontSize:14,marginBottom:6}}>Sua pirâmide está vazia</div>
-            <div style={{fontSize:12,marginBottom:16}}>Comece com R$ 50 e construa sua cadeia de dividendos</div>
-            <button onClick={()=>onNav("bolaneve")} style={{padding:"10px 24px",borderRadius:10,border:"none",background:C.green,color:C.bg,fontWeight:700,fontSize:13}}>
-              Começar agora
+        {/* Coluna da direita */}
+        <div style={{display:"flex",flexDirection:"column",gap:14,minWidth:0}}>
+          <Card style={{padding:16}}>
+            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}}>
+              <div style={{fontSize:13,fontWeight:700}}>📢 Últimos anúncios</div>
+              <LiveDot/>
+            </div>
+            {loading
+              ?<div style={{display:"flex",justifyContent:"center",padding:16}}><Spinner size={18}/></div>
+              :playAguarda.length===0
+                ?<div style={{color:C.muted,fontSize:12,padding:"10px 0"}}>Nada anunciado agora.</div>
+                :playAguarda.slice(0,8).map((p,i)=>(
+                  <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"7px 0",borderBottom:i<7?`1px solid ${C.border}`:"none"}}>
+                    <div style={{display:"flex",alignItems:"center",gap:6}}>
+                      <span style={{fontWeight:700,fontSize:12}}>{p.ticker}</span>
+                      <TipoBadge tipo={p.tipo}/>
+                    </div>
+                    <span style={{color:C.green,fontWeight:700,fontSize:12}}>{p.valor}</span>
+                  </div>
+                ))}
+          </Card>
+
+          <Card style={{padding:16}}>
+            <div style={{fontSize:13,fontWeight:700,marginBottom:4}}>👁 Insiders</div>
+            <div style={{fontSize:11,color:C.muted,marginBottom:10}}>Controladores e administradores</div>
+            {insidersRecentes.length===0
+              ?<div style={{fontSize:12,color:C.muted}}>Nenhum movimento recente.</div>
+              :insidersRecentes.slice(0,6).map(g=>(
+                <div key={g.ticker} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"6px 0",fontSize:12}}>
+                  <span style={{fontWeight:700}}>{g.ticker}</span>
+                  <span style={{color:trendColor(g.trend),fontWeight:600}}>{trendIcon(g.trend)} {g.historico[0]?.vol.toLocaleString("pt-BR")}</span>
+                </div>
+              ))}
+            <button onClick={()=>onNav("gestores")} style={{marginTop:10,width:"100%",padding:"8px",borderRadius:9,border:`1px solid ${C.border}`,background:"transparent",color:C.sub,fontSize:12}}>Ver gestores →</button>
+          </Card>
+
+          <Card style={{padding:16}}>
+            <div style={{fontSize:13,fontWeight:700,marginBottom:4}}>❄️ Bola de Neve</div>
+            <div style={{fontSize:11,color:C.muted,marginBottom:10}}>
+              {cadeia.length===0?"Sua cadeia ainda está vazia.":`${cadeia.length} elo${cadeia.length===1?"":"s"} na cadeia.`}
+            </div>
+            {cadeia.slice(0,4).map((e,i)=>(
+              <div key={i} style={{display:"flex",justifyContent:"space-between",padding:"5px 0",fontSize:12}}>
+                <span style={{fontWeight:700}}>{e.ticker}</span>
+                <span style={{color:C.sub}}>nível {i+1}</span>
+              </div>
+            ))}
+            <button onClick={()=>onNav("bolaneve")} style={{marginTop:10,width:"100%",padding:"8px",borderRadius:9,border:"none",background:C.green,color:C.bg,fontSize:12,fontWeight:700}}>
+              {cadeia.length===0?"Começar agora":"Gerenciar cadeia"}
             </button>
-          </div>
-        ):(
-          <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:0}}>
-            {cadeia.map((elo,i)=>{
-              const largura = Math.max(30, 100 - i*8);
-              const cor = i===0?C.green:i===1?C.blue:i===2?C.yellow:i===3?C.purple:C.muted;
-              const proximoInfo = proximosDaCadeia.find(p=>p.ticker===elo.ticker);
-              const isAtivo = elo.acumulado >= (elo.preco||1);
-              return(
-                <div key={i} style={{display:"flex",flexDirection:"column",alignItems:"center",width:"100%"}}>
-                  {/* Conector */}
-                  {i>0&&(
-                    <div style={{display:"flex",flexDirection:"column",alignItems:"center",margin:"2px 0"}}>
-                      <div style={{width:2,height:16,background:C.border}}/>
-                      <div style={{fontSize:14,color:C.muted}}>↓</div>
-                      <div style={{width:2,height:8,background:C.border}}/>
-                    </div>
-                  )}
-                  {/* Status data-com */}
-                  {(()=>{
-                    const cal = CALENDARIO_B3.find(a=>a.ticker===elo.ticker);
-                    const mesAtual2 = new Date().getMonth();
-                    const proxPgto = cal?.meses.filter(m=>m.m>=mesAtual2).sort((a,b)=>a.m-b.m)[0] || cal?.meses[0];
-                    const statusDC = proxPgto ? calcStatusDataCom(proxPgto.dataCom) : {status:"sem_data"};
-                    const liberado = statusDC.status==="hoje"||statusDC.status==="janela";
-                    const bloqueado = statusDC.status==="bloqueado";
-                    return(
-                      <div style={{marginBottom:4,display:"flex",justifyContent:"center"}}>
-                        {liberado&&(
-                          <div style={{background:C.greenBg,border:`1px solid ${C.green}44`,borderRadius:20,padding:"4px 14px",fontSize:11,fontWeight:700,color:C.green,animation:"pulse 1.5s infinite"}}>
-                            ✅ COMPRE AGORA · Data-com: {proxPgto?.dataCom}
-                          </div>
-                        )}
-                        {bloqueado&&statusDC.diasRestantes!==null&&(
-                          <div style={{background:"#ffffff08",border:`1px solid ${C.border}`,borderRadius:20,padding:"4px 14px",fontSize:11,color:C.muted}}>
-                            🔒 {statusDC.diasRestantes}d para data-com ({proxPgto?.dataCom})
-                          </div>
-                        )}
-                        {statusDC.status==="passou"&&(
-                          <div style={{background:C.blueBg,border:`1px solid ${C.blue}33`,borderRadius:20,padding:"4px 14px",fontSize:11,color:C.blue}}>
-                            ✓ Dividendo processado · aguardando próximo ciclo
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })()}
-                  {/* Nível da pirâmide */}
-                  <div style={{
-                    width:`${largura}%`,
-                    background:cor+"15",border:`1px solid ${cor}44`,borderRadius:12,
-                    padding:"14px 18px",
-                    animation: isAtivo && i===cadeia.length-1?"glow 2s infinite":undefined,
-                    opacity:(()=>{
-                      const cal2=CALENDARIO_B3.find(a=>a.ticker===elo.ticker);
-                      const mesAtual3=new Date().getMonth();
-                      const pp=cal2?.meses.filter(m=>m.m>=mesAtual3).sort((a,b)=>a.m-b.m)[0]||cal2?.meses[0];
-                      const s=pp?calcStatusDataCom(pp.dataCom):{status:"sem_data"};
-                      return s.status==="bloqueado"?0.55:1;
-                    })(),
-                  }}>
-                    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:10}}>
-                      <div style={{display:"flex",alignItems:"center",gap:10}}>
-                        <div style={{
-                          width:32,height:32,borderRadius:8,
-                          background:cor+"25",border:`1px solid ${cor}44`,
-                          display:"flex",alignItems:"center",justifyContent:"center",
-                          fontSize:11,fontWeight:800,color:cor,
-                        }}>#{i+1}</div>
-                        <div>
-                          <div style={{fontWeight:700,fontSize:14,color:cor}}>{elo.ticker}</div>
-                          <div style={{fontSize:11,color:C.sub}}>{elo.nome}</div>
-                        </div>
-                      </div>
-                      <div style={{textAlign:"right"}}>
-                        {elo.fracoes>0&&<div style={{fontSize:13,fontWeight:700,color:cor}}>{elo.fracoes.toFixed(4)} ações</div>}
-                        {elo.acumulado>0&&<div style={{fontSize:11,color:C.sub}}>R$ {fmt(elo.acumulado)} acumulado</div>}
-                      </div>
-                    </div>
-                    {/* Barra de progresso para próxima cota inteira */}
-                    {elo.preco>0&&(
-                      <div style={{marginBottom:8}}>
-                        <ProgressBar
-                          value={elo.acumulado%elo.preco}
-                          max={elo.preco}
-                          color={cor}
-                          label={`Progresso para próxima ação (R$ ${fmt(elo.preco)})`}
-                        />
-                      </div>
-                    )}
-                    {proximoInfo&&(
-                      <div style={{fontSize:11,color:C.sub}}>
-                        📅 Próximo pagamento: <span style={{color:cor,fontWeight:600}}>{proximoInfo.proximo.dataCom}</span> · 
-                        R$ {fmt(proximoInfo.proximo.val)}/ação · 
-                        {elo.fracoes>0&&<span style={{color:C.green}}> você recebe ≈ R$ {fmt(proximoInfo.divEsperado)}</span>}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-
-            {/* Próximo sugerido */}
-            {cadeia.length>0&&(()=>{
-              const sugestoes = sugerirProximo(cadeia);
-              const prox = sugestoes[0];
-              if(!prox) return null;
-              const larguraProx = Math.max(30, 100 - cadeia.length*8);
-              return(
-                <div style={{display:"flex",flexDirection:"column",alignItems:"center",width:"100%"}}>
-                  <div style={{display:"flex",flexDirection:"column",alignItems:"center",margin:"2px 0"}}>
-                    <div style={{width:2,height:16,background:C.border+"60"}}/>
-                    <div style={{fontSize:14,color:C.muted}}>↓</div>
-                    <div style={{width:2,height:8,background:C.border+"60"}}/>
-                  </div>
-                  <div style={{width:`${larguraProx}%`,border:`1px dashed ${C.border}`,borderRadius:12,padding:"12px 18px",opacity:0.6}}>
-                    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-                      <div>
-                        <div style={{fontSize:11,color:C.muted,marginBottom:4}}>✨ Próximo sugerido</div>
-                        <div style={{fontWeight:700,fontSize:14,color:C.muted}}>{prox.ticker}</div>
-                        <div style={{fontSize:11,color:C.muted}}>{prox.nome} · DY {prox.dy}% · {freqLabel(prox.freq)}</div>
-                      </div>
-                      <button onClick={()=>onNav("bolaneve")} style={{padding:"6px 14px",borderRadius:8,border:`1px dashed ${C.green}`,background:"transparent",color:C.green,fontSize:11}}>
-                        + Adicionar
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })()}
-          </div>
-        )}
-      </div>
-
-      {/* Últimos anúncios + Agenda do mês */}
-      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16}}>
-        <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:14,padding:18}}>
-          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:14}}>
-            <div style={{fontSize:13,fontWeight:700}}>📢 Últimos anúncios</div>
-            <LiveDot/>
-          </div>
-          {loading?<div style={{display:"flex",justifyContent:"center",padding:20}}><Spinner size={20}/></div>:
-          playAguarda.length===0?(
-            <div style={{color:C.muted,fontSize:12,textAlign:"center",padding:20}}>Carregando...</div>
-          ):playAguarda.slice(0,5).map((p,i)=>(
-            <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"7px 0",borderBottom:i<4?`1px solid ${C.border}`:"none"}}>
-              <div>
-                <span style={{fontWeight:700,fontSize:13}}>{p.ticker}</span>
-                <span style={{fontSize:11,color:p.tipo==="JCP"?C.yellow:C.green,marginLeft:6,background:p.tipo==="JCP"?C.yellowBg:C.greenBg,padding:"1px 5px",borderRadius:4}}>{p.tipo}</span>
-              </div>
-              <span style={{color:C.green,fontWeight:700,fontSize:13}}>{p.valor}</span>
-            </div>
-          ))}
-        </div>
-        <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:14,padding:18}}>
-          <div style={{fontSize:13,fontWeight:700,marginBottom:14}}>
-            🗓️ {MESES[new Date().getMonth()]} · pagamentos
-          </div>
-          {agendaMes.slice(0,5).map((p,i)=>(
-            <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"7px 0",borderBottom:i<4?`1px solid ${C.border}`:"none"}}>
-              <div>
-                <span style={{fontWeight:700,fontSize:13}}>{p.ticker}</span>
-                <span style={{fontSize:11,color:C.muted,marginLeft:6}}>{p.tipo}</span>
-              </div>
-              <span style={{color:C.green,fontWeight:700,fontSize:13}}>R$ {fmt(p.valor)}</span>
-            </div>
-          ))}
-          {agendaMes.length===0&&<div style={{color:C.muted,fontSize:12,textAlign:"center",padding:20}}>Carregando...</div>}
+          </Card>
         </div>
       </div>
     </div>
