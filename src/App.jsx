@@ -779,6 +779,75 @@ function Chip({ativo,onClick,children}){
   );
 }
 
+// ─── ILUSTRAÇÕES DOS ATIVOS ───────────────────────────────────────────────────
+// Desenhos simples de energia: torre de transmissão, poste de distribuição,
+// raio (geração) e moeda (os demais setores).
+function Desenho({tipo,cor,tam=44}){
+  const t = {stroke:cor,strokeWidth:1.6,strokeLinecap:"round",strokeLinejoin:"round",fill:"none"};
+  return(
+    <svg width={tam} height={tam} viewBox="0 0 48 48" style={{display:"block"}}>
+      {tipo==="transmissao"&&(
+        <g {...t}>
+          <path d="M16 42 L22 8 M32 42 L26 8"/>
+          <path d="M22 8 h4"/>
+          <path d="M19.4 22 h9.2 M18 30 h12 M16.6 38 h14.8"/>
+          <path d="M20.7 15 L27.3 22 M27.3 15 L20.7 22 M19.4 22 L28.6 30 M28.6 22 L19.4 30"/>
+          <path d="M10 14 L21 11 M38 14 L27 11"/>
+          <circle cx="10" cy="14" r="1.6" fill={cor} stroke="none"/>
+          <circle cx="38" cy="14" r="1.6" fill={cor} stroke="none"/>
+          <path d="M8 20 L21 16 M40 20 L27 16" opacity=".55"/>
+        </g>
+      )}
+      {tipo==="distribuicao"&&(
+        <g {...t}>
+          <path d="M24 42 V12"/>
+          <path d="M14 14 h20"/>
+          <path d="M17 11 v6 M31 11 v6"/>
+          <rect x="20.5" y="21" width="7" height="9" rx="2"/>
+          <path d="M14 14 C 8 20, 6 28, 6 34 M34 14 C 40 20, 42 28, 42 34" opacity=".5"/>
+          <path d="M24.6 23 L22.4 26.4 h3.2 L23.4 29.6" strokeWidth="1.3"/>
+        </g>
+      )}
+      {tipo==="geracao"&&(
+        <g>
+          <path d="M27 6 L15 26 h8 L21 42 L34 20 h-8 Z" fill={cor} opacity=".85"/>
+          <path d="M27 6 L15 26 h8 L21 42 L34 20 h-8 Z" stroke={cor} strokeWidth="1.4" fill="none" strokeLinejoin="round"/>
+        </g>
+      )}
+      {tipo==="moeda"&&(
+        <g {...t}>
+          <ellipse cx="24" cy="18" rx="13" ry="5.4"/>
+          <path d="M11 18 v10 c0 3 5.8 5.4 13 5.4 s13-2.4 13-5.4 V18"/>
+          <path d="M11 24.5 c0 3 5.8 5.4 13 5.4 s13-2.4 13-5.4" opacity=".6"/>
+          <path d="M21 14.6 h5 a2 2 0 0 1 0 4 h-5 m0 0 h2.4 m-2.4 0 v3.4 m0-7.4 v4" strokeWidth="1.3"/>
+        </g>
+      )}
+    </svg>
+  );
+}
+
+const tipoDesenho = seg =>
+  seg?.includes("transmissao") ? "transmissao"
+  : seg?.includes("distribuicao") ? "distribuicao"
+  : seg?.includes("geracao") ? "geracao"
+  : "moeda";
+
+// Quadrinho com brilho atrás, como os itens da referência
+function Tile({seg,cor=C.green,tam=56,style={}}){
+  const d = tam*0.78;
+  return(
+    <div style={{
+      width:tam,height:tam,borderRadius:tam*0.3,flexShrink:0,
+      display:"flex",alignItems:"center",justifyContent:"center",
+      background:`radial-gradient(60% 60% at 50% 40%, ${cor}2E 0%, ${C.surface} 100%)`,
+      border:`1px solid ${cor}33`, boxShadow:`inset 0 1px 0 #FFFFFF0D, 0 6px 16px ${cor}1A`,
+      ...style,
+    }}>
+      <Desenho tipo={tipoDesenho(seg)} cor={cor} tam={d}/>
+    </div>
+  );
+}
+
 const SegBadge = ({seg}) => seg.length===0 ? null : (
   <span style={{fontSize:10,fontWeight:600,color:C.purple,background:C.purpleBg,
     border:`1px solid ${C.purple}33`,padding:"2px 8px",borderRadius:20,whiteSpace:"nowrap"}}>
@@ -856,14 +925,21 @@ function CardAtivo({a,onClick}){
     }}
     onMouseEnter={e=>{e.currentTarget.style.background=C.hover;}}
     onMouseLeave={e=>{e.currentTarget.style.background=C.card;}}>
+      <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}>
+        <Tile seg={a.seg} cor={perto?C.green:C.blue} tam={42}/>
+        <div style={{minWidth:0}}>
+          <div style={{display:"flex",alignItems:"center",gap:7}}>
+            <span style={{fontWeight:700,fontSize:15}}>{a.ticker}</span>
+            {p&&<TipoBadge tipo={p.tipo}/>}
+          </div>
+          <div style={{fontSize:11,color:C.sub,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{a.nome}</div>
+        </div>
+      </div>
       <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4,flexWrap:"wrap"}}>
-        <span style={{fontWeight:700,fontSize:15}}>{a.ticker}</span>
-        {p&&<TipoBadge tipo={p.tipo}/>}
         {perto&&<span style={{fontSize:10,fontWeight:700,color:C.green,background:C.greenBg,padding:"2px 7px",borderRadius:5}}>
           {dias===0?"hoje":`${dias}d`}
         </span>}
       </div>
-      <div style={{fontSize:11,color:C.sub,marginBottom:8,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{a.nome}</div>
       <div style={{display:"flex",alignItems:"baseline",gap:8,marginBottom:8}}>
         <span style={{fontSize:17,fontWeight:700}}>{a.preco?`R$ ${fmt(a.preco)}`:"—"}</span>
         {a.dy!=null&&<span style={{fontSize:11,color:C.yellow}}>DY {fmt(a.dy)}%</span>}
@@ -917,63 +993,91 @@ function fatia(cx,cy,rExt,rInt,a0,a1){
 const corPorPrazo = dias =>
   dias<0 ? C.blue : dias<=7 ? C.green : dias<=30 ? C.yellow : C.purple;
 
-function Anel({eventos,selecionado,onSelecionar,onNav}){
+function Anel({eventos,selecionado,onSelecionar,onNav,ativos=[]}){
   const N = eventos.length;
-  const TAM=360, cx=TAM/2, cy=TAM/2, rExt=162, rInt=120;
+  const TAM=460, cx=TAM/2, cy=TAM/2, rExt=224, rInt=162;
   const ev = eventos[selecionado] || null;
   const dias = ev ? diasAte(ev.dtCom) : null;
+  const corSel = ev ? corPorPrazo(dias) : C.blue;
 
   return(
     <div style={{position:"relative",width:TAM,height:TAM,margin:"0 auto",maxWidth:"100%"}}>
-      <svg viewBox={`0 0 ${TAM} ${TAM}`} style={{width:"100%",height:"100%",display:"block"}}>
+      <svg viewBox={`0 0 ${TAM} ${TAM}`} style={{width:"100%",height:"100%",display:"block",overflow:"visible"}}>
         <defs>
-          <radialGradient id="brilho" cx="50%" cy="50%" r="50%">
-            <stop offset="55%" stopColor={C.card}/>
+          <radialGradient id="miolo" cx="50%" cy="45%" r="60%">
+            <stop offset="0%"  stopColor={C.card}/>
             <stop offset="100%" stopColor={C.surface}/>
           </radialGradient>
         </defs>
-        <circle cx={cx} cy={cy} r={rInt-6} fill="url(#brilho)" stroke={C.border}/>
-        {N===0&&<circle cx={cx} cy={cy} r={(rExt+rInt)/2} fill="none" stroke={C.border} strokeWidth={rExt-rInt} opacity=".5"/>}
+
+        <circle cx={cx} cy={cy} r={rInt-3} fill="url(#miolo)" stroke={C.border}/>
+        {N===0&&(
+          <circle cx={cx} cy={cy} r={(rExt+rInt)/2} fill="none" stroke={C.border}
+            strokeWidth={rExt-rInt} opacity=".45"/>
+        )}
+
         {eventos.map((e,i)=>{
-          const passo=360/N, vao=N>1?3:0;
-          const a0=i*passo+vao/2, a1=(i+1)*passo-vao/2;
+          const passo=360/N, vao=N>1?2.6:0;
+          const a0=i*passo+vao/2, a1=(i+1)*passo-vao/2, meio=(a0+a1)/2;
           const sel=i===selecionado;
           const cor=corPorPrazo(diasAte(e.dtCom));
-          const [lx,ly]=polar(cx,cy,rExt+16,(a0+a1)/2);
+          // a fatia escolhida sai um pouco do anel
+          const [dx,dy]=polar(0,0,sel?9:0,meio);
+          const [ix,iy]=polar(cx,cy,(rExt+rInt)/2+13,meio);
+          const [tx,ty]=polar(cx,cy,(rExt+rInt)/2-16,meio);
           return(
-            <g key={e.ticker+i} onClick={()=>onSelecionar(i)} style={{cursor:"pointer"}}>
-              <path d={fatia(cx,cy,sel?rExt+6:rExt,rInt,a0,a1)} fill={cor} opacity={sel?1:.34}/>
+            <g key={e.ticker+i} transform={`translate(${dx} ${dy})`}
+               onClick={()=>onSelecionar(i)} style={{cursor:"pointer"}}>
+              <path d={fatia(cx,cy,sel?rExt+8:rExt,rInt,a0,a1)}
+                fill={cor} opacity={sel?.95:.26}
+                stroke={sel?cor:"transparent"} strokeWidth="1"/>
               {N<=10&&(
-                <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle"
-                  fontSize="10" fontWeight={sel?"700":"500"} fill={sel?C.text:C.sub}>{e.ticker}</text>
+                <>
+                  <g transform={`translate(${ix-13} ${iy-13})`} opacity={sel?1:.75} style={{pointerEvents:"none"}}>
+                    <Desenho tipo={tipoDesenho(e.seg)} cor={sel?"#06121F":cor} tam={26}/>
+                  </g>
+                  <text x={tx} y={ty-4} textAnchor="middle" dominantBaseline="middle" style={{pointerEvents:"none"}}
+                    fontSize="11.5" fontWeight="700" fill={sel?"#06121F":C.text}>{e.ticker}</text>
+                  <text x={tx} y={ty+9} textAnchor="middle" dominantBaseline="middle" style={{pointerEvents:"none"}}
+                    fontSize="9.5" fontWeight="600" fill={sel?"#06121F":C.sub} opacity={sel?.8:1}>
+                    R$ {fmt(e.valor)}
+                  </text>
+                </>
               )}
             </g>
           );
         })}
       </svg>
 
+      {/* card de destaque no meio */}
       <div style={{
         position:"absolute",top:"50%",left:"50%",transform:"translate(-50%,-50%)",
-        width:178,textAlign:"center",
+        width:198,borderRadius:18,padding:"15px 15px 13px",textAlign:"center",
+        background:`linear-gradient(160deg, ${corSel}1F 0%, ${C.card} 55%)`,
+        border:`1px solid ${corSel}44`, boxShadow:`0 14px 30px #00000055`,
       }}>
         {!ev?(
-          <div style={{fontSize:12,color:C.muted}}>Nenhum provento a caminho</div>
+          <div style={{fontSize:12,color:C.muted,padding:"24px 0"}}>Nenhum provento a caminho</div>
         ):(
           <>
-            <div style={{fontSize:9,fontWeight:700,letterSpacing:.4,lineHeight:1.3,color:corPorPrazo(dias),marginBottom:6}}>
+            <div style={{display:"flex",justifyContent:"center",marginBottom:8}}>
+              <Tile seg={ev.seg} cor={corSel} tam={46}/>
+            </div>
+            <div style={{fontSize:9,fontWeight:800,letterSpacing:.5,color:corSel,marginBottom:4}}>
               {dias<0?"PAGAMENTO A CAMINHO":dias===0?"ÚLTIMO DIA PARA COMPRAR":`FALTAM ${dias} DIA${dias===1?"":"S"}`}
             </div>
-            <div style={{fontSize:24,fontWeight:800,lineHeight:1.1}}>{ev.ticker}</div>
-            <div style={{fontSize:11,color:C.sub,marginBottom:10,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{ev.nome}</div>
-            <div style={{fontSize:22,fontWeight:800,color:C.green}}>R$ {fmt(ev.valor)}</div>
-            <div style={{fontSize:10,color:C.muted,marginBottom:10}}>por cota</div>
-            <div style={{fontSize:11,color:C.sub,lineHeight:1.7,marginBottom:12}}>
+            <div style={{fontSize:21,fontWeight:800,lineHeight:1.1}}>{ev.ticker}</div>
+            <div style={{fontSize:10.5,color:C.sub,marginBottom:8,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{ev.nome}</div>
+            <div style={{fontSize:20,fontWeight:800,color:C.green,lineHeight:1.1}}>R$ {fmt(ev.valor)}</div>
+            <div style={{fontSize:9.5,color:C.muted,marginBottom:8}}>por cota</div>
+            <div style={{fontSize:10.5,color:C.sub,lineHeight:1.65,marginBottom:11}}>
               data-com {ev.dataCom}<br/>pagamento {ev.pagamento||"a definir"}
             </div>
             <button onClick={()=>onNav("bolaneve")} style={{
-              padding:"9px 18px",borderRadius:20,border:"none",
-              background:corPorPrazo(dias),color:"#06121F",fontWeight:700,fontSize:12,
-            }}>Bola de Neve →</button>
+              width:"100%",padding:"10px",borderRadius:12,border:"none",
+              background:corSel,color:"#06121F",fontWeight:800,fontSize:12,
+              boxShadow:`0 8px 20px ${corSel}44`,
+            }}>BOLA DE NEVE →</button>
           </>
         )}
       </div>
@@ -982,17 +1086,22 @@ function Anel({eventos,selecionado,onSelecionar,onNav}){
 }
 
 // Cartão pequeno das faixas de baixo
-function MiniCard({titulo,sub,valor,cor=C.green,ativo,onClick}){
+function MiniCard({titulo,sub,valor,cor=C.green,ativo,onClick,seg}){
   return(
     <div onClick={onClick} style={{
-      minWidth:124,background:C.card,border:`1px solid ${ativo?cor+"66":C.border}`,borderRadius:13,
-      padding:"11px 13px",cursor:onClick?"pointer":"default",flexShrink:0,
+      width:130,background:ativo?`linear-gradient(170deg, ${cor}1A 0%, ${C.card} 60%)`:C.card,
+      border:`1px solid ${ativo?cor+"77":C.border}`,borderRadius:16,
+      padding:"12px 13px",cursor:onClick?"pointer":"default",flexShrink:0,textAlign:"center",
+      boxShadow:ativo?`0 10px 22px ${cor}22`:"none",
     }}>
+      <div style={{display:"flex",justifyContent:"center",marginBottom:8}}>
+        <Tile seg={seg} cor={cor} tam={46}/>
+      </div>
       <div style={{fontSize:12.5,fontWeight:700}}>{titulo}</div>
       <div style={{fontSize:10,color:C.muted,marginBottom:8,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{sub}</div>
       <div style={{
         display:"inline-block",fontSize:11,fontWeight:700,color:cor,
-        background:cor+"18",padding:"3px 9px",borderRadius:20,
+        background:cor+"18",border:`1px solid ${cor}33`,padding:"3px 10px",borderRadius:20,
       }}>{valor}</div>
     </div>
   );
@@ -1127,7 +1236,7 @@ function Dashboard({cadeia,carteira=[],onNav,marketData,gestores={},busca="",ext
                  </div>
                 :eventos.map((e,i)=>(
                   <MiniCard key={e.ticker+i} titulo={e.ticker} sub={e.pagamento||"a definir"}
-                    valor={`R$ ${fmt(e.valor)}`} cor={corPorPrazo(diasAte(e.dtCom))}
+                    valor={`R$ ${fmt(e.valor)}`} cor={corPorPrazo(diasAte(e.dtCom))} seg={e.seg}
                     ativo={i===selSeguro} onClick={()=>setSel(i)}/>
                 ))}
             </Faixa>
@@ -1139,7 +1248,7 @@ function Dashboard({cadeia,carteira=[],onNav,marketData,gestores={},busca="",ext
                   ?<div style={{fontSize:12,color:C.muted,padding:"6px 2px"}}>Nada anunciado agora.</div>
                   :playAguarda.slice(0,10).map((p,i)=>(
                     <MiniCard key={i} titulo={p.ticker} sub={p.tipo} valor={p.valor}
-                      cor={p.tipo==="JCP"?C.yellow:C.green}/>
+                      seg={SETORES[p.ticker]?.seg} cor={p.tipo==="JCP"?C.yellow:C.green}/>
                   ))}
             </Faixa>
           </div>
