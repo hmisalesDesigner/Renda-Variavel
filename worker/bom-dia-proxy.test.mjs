@@ -43,3 +43,9 @@ eq(parseDividendos(div).length,2,"dividendos 2 linhas");
 
 const anu=`<table><tr><td><a href="/x">RADL3</a></td><td>JCP</td><td>R$ 0,0948</td></tr></table>`;
 eq(parseAnuncios(anu),[{ticker:"RADL3",tipo:"JCP",valor:"R$ 0,0948"}],"anuncios");
+
+// o rótulo e o valor podem vir separados por "/" ou outro símbolo
+const sep=`<table><tr><td><span>?</span><span>Empresa</span></td><td><span>/</span><span>TAESA UNT</span></td></tr>
+<tr><td><span>Cotação</span></td><td><span>38,60</span></td></tr></table>`;
+eq(valorDoRotulo(textos(sep),"Empresa"),"TAESA UNT","valor depois de separador");
+eq(parseFundamentus(sep).preco,38.6,"preco com separador");

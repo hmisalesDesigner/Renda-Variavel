@@ -73,8 +73,10 @@ export function valorDoRotulo(lista, rotulo) {
   const alvo = semAcento(rotulo).toLowerCase();
   for (let i = 0; i < lista.length - 1; i++) {
     if (semAcento(lista[i]).toLowerCase() === alvo) {
-      const v = lista[i + 1];
-      if (v && v !== "?") return v;
+      // pula separadores como "?", "/" e "·" até o primeiro texto de verdade
+      for (let j = i + 1; j < Math.min(i + 4, lista.length); j++) {
+        if (/[\p{L}\p{N}]/u.test(lista[j])) return lista[j];
+      }
     }
   }
   return null;
