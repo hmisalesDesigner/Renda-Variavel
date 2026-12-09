@@ -40,6 +40,7 @@ const css = `
   input,select,textarea { font-family:inherit; }
   input:focus,select:focus,textarea:focus { outline:1.5px solid ${C.green}!important; }
   @media (max-width:1100px){ .painel{ grid-template-columns:1fr!important; } }
+  @media (max-width:900px){ .hero{ grid-template-columns:1fr!important; } }
 `;
 
 // ─── DADOS SIMULADOS ──────────────────────────────────────────────────────────
@@ -563,71 +564,52 @@ const NAV_GRUPOS = [
 ];
 
 function Sidebar({active,onNav,mobileOpen,onClose,user,onSignOut,driveStatus,onSave,flutuante}){
+  const itens = NAV_GRUPOS.flatMap(g=>g.itens);
   return(
     <>
       {mobileOpen&&<div onClick={onClose} style={{position:"fixed",inset:0,background:"#00000080",zIndex:40}}/>}
       <div className="sidebar" style={{
         ...(flutuante
-          ? {position:"fixed",top:0,left:0,height:"100vh",zIndex:50,transition:"transform .25s",background:C.surface}
-          : {position:"sticky",top:0,alignSelf:"flex-start",height:"calc(100vh - 24px)",background:"transparent"}),
-        width:236,display:"flex",flexDirection:"column",padding:"14px 12px",flexShrink:0,
+          ? {position:"fixed",top:0,left:0,height:"100vh",zIndex:50,transition:"transform .25s",background:C.surface,width:150}
+          : {position:"sticky",top:0,alignSelf:"flex-start",height:"calc(100vh - 86px)",background:"transparent",width:92}),
+        display:"flex",flexDirection:"column",alignItems:"center",gap:4,padding:"14px 8px",flexShrink:0,
       }}>
-        <nav style={{flex:1,overflowY:"auto"}}>
-          {NAV_GRUPOS.map(g=>(
-            <div key={g.titulo} style={{marginBottom:18}}>
-              <div style={{fontSize:10,fontWeight:700,color:C.muted,letterSpacing:.8,padding:"0 10px 8px"}}>
-                {g.titulo.toUpperCase()}
-              </div>
-              {g.itens.map(n=>{
-                const on=active===n.id;
-                return(
-                  <button key={n.id} onClick={()=>onNav(n.id)} style={{
-                    width:"100%",display:"flex",alignItems:"center",gap:11,padding:"9px 10px",
-                    borderRadius:12,border:"none",marginBottom:3,textAlign:"left",fontSize:13,
-                    background:on?C.blue:"transparent", color:on?"#06121F":C.sub, fontWeight:on?700:500,
-                    boxShadow:on?`0 6px 18px ${C.blue}40`:"none",
-                  }}>
-                    <span style={{
-                      width:26,height:26,borderRadius:8,display:"flex",alignItems:"center",justifyContent:"center",
-                      fontSize:13,background:on?"#FFFFFF2E":C.card,border:`1px solid ${on?"transparent":C.border}`,
-                    }}>{n.icon}</span>
-                    {n.label}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
-        </nav>
+        {itens.map(n=>{
+          const on=active===n.id;
+          return(
+            <button key={n.id} onClick={()=>onNav(n.id)} title={n.label} style={{
+              width:"100%",border:"none",background:"transparent",padding:"8px 2px 7px",
+              display:"flex",flexDirection:"column",alignItems:"center",gap:6,borderRadius:14,
+            }}>
+              <span style={{
+                width:42,height:42,borderRadius:13,display:"flex",alignItems:"center",justifyContent:"center",
+                fontSize:17,
+                background:on?C.blue:C.card, border:`1px solid ${on?C.blue:C.border}`,
+                boxShadow:on?`0 8px 20px ${C.blue}4D`:"inset 0 1px 0 #FFFFFF0A",
+                color:on?"#06121F":C.text,
+              }}>{n.icon}</span>
+              <span style={{fontSize:9.5,fontWeight:on?700:500,color:on?C.text:C.muted,textAlign:"center",lineHeight:1.2}}>
+                {n.label}
+              </span>
+            </button>
+          );
+        })}
 
-        <div style={{padding:"0 10px 10px"}}>
-          <div style={{fontSize:10,fontWeight:700,color:C.muted,letterSpacing:.8,marginBottom:8}}>DADOS</div>
-          <div style={{fontSize:11,color:C.muted,lineHeight:1.9}}>
-            <div>Proventos · PlayInvest</div>
-            <div>Insiders · Fundamentus</div>
-            <div>Backup · Google Drive</div>
-          </div>
-        </div>
+        <div style={{flex:1}}/>
 
-        <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:14,padding:12}}>
-          <button onClick={onSave} style={{
-            width:"100%",padding:"8px",borderRadius:10,border:`1px solid ${C.border}`,
-            background:"transparent",color:driveStatus==="saved"?C.green:driveStatus==="error"?C.red:C.sub,fontSize:12,
-            display:"flex",alignItems:"center",justifyContent:"center",gap:6,marginBottom:10,
+        <button onClick={onSave} title="Salvar no Drive" style={{
+          width:42,height:42,borderRadius:13,border:`1px solid ${C.border}`,background:C.card,
+          color:driveStatus==="saved"?C.green:driveStatus==="error"?C.red:C.sub,fontSize:15,marginBottom:8,
+        }}>{driveStatus==="saving"?<Spinner/>:driveStatus==="saved"?"✓":driveStatus==="error"?"⚠":"💾"}</button>
+
+        {user&&(
+          <button onClick={onSignOut} title={`Sair (${user.email})`} style={{
+            width:42,height:42,borderRadius:"50%",border:`1px solid ${C.border}`,background:C.card,
+            color:C.muted,fontSize:14,padding:0,overflow:"hidden",
           }}>
-            {driveStatus==="saving"?<><Spinner/> Salvando...</>:driveStatus==="saved"?"✓ Salvo":driveStatus==="error"?"⚠ Erro — tentar de novo":"💾 Salvar no Drive"}
+            {user.picture?<img src={user.picture} alt="" style={{width:"100%",height:"100%"}}/>:"⏻"}
           </button>
-          {user&&(
-            <div style={{display:"flex",alignItems:"center",gap:9}}>
-              {user.picture?<img src={user.picture} style={{width:28,height:28,borderRadius:"50%"}} alt=""/>
-                :<div style={{width:28,height:28,borderRadius:"50%",background:C.blue,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:700,color:C.bg}}>{user.name?.[0]}</div>}
-              <div style={{flex:1,minWidth:0}}>
-                <div style={{fontSize:11,fontWeight:600,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{user.name}</div>
-                <div style={{fontSize:10,color:C.muted,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{user.email}</div>
-              </div>
-              <button onClick={onSignOut} title="Sair" style={{background:"none",border:"none",color:C.muted,fontSize:15,padding:4}}>⏻</button>
-            </div>
-          )}
-        </div>
+        )}
       </div>
     </>
   );
@@ -993,109 +975,168 @@ function fatia(cx,cy,rExt,rInt,a0,a1){
 const corPorPrazo = dias =>
   dias<0 ? C.blue : dias<=7 ? C.green : dias<=30 ? C.yellow : C.purple;
 
-function Anel({eventos,selecionado,onSelecionar,onNav,ativos=[]}){
-  const N = eventos.length;
-  const TAM=460, cx=TAM/2, cy=TAM/2, rExt=224, rInt=162;
-  const ev = eventos[selecionado] || null;
+// ─── ARCO DOS PRÓXIMOS PAGAMENTOS ─────────────────────────────────────────────
+// Meia-lua aberta embaixo: cada fatia é um provento a caminho.
+const ABERTURA = 84;              // graus vazios embaixo
+const ARCO_MAX = 7;               // fatias no arco
+
+function Anel({eventos,selecionado,onSelecionar,onNav}){
+  const lista = eventos.slice(0,ARCO_MAX);
+  const N = lista.length;
+  const L=520, A=452, cx=L/2, cy=250, rExt=228, rInt=146, rMed=(rExt+rInt)/2;
+  const ev = lista[selecionado] || null;
   const dias = ev ? diasAte(ev.dtCom) : null;
   const corSel = ev ? corPorPrazo(dias) : C.blue;
 
+  const inicio = -(360-ABERTURA)/2;
+  const passo  = N ? (360-ABERTURA)/N : 0;
+  // gira o arco para a fatia escolhida ficar sempre no topo
+  const meioIdx = Math.floor(N/2);
+  const desloc  = N ? (((selecionado-meioIdx)%N)+N)%N : 0;
+  const arranjo = lista.map((_,i)=>({e:lista[(i+desloc)%N], idx:(i+desloc)%N}));
+
   return(
-    <div style={{position:"relative",width:TAM,height:TAM,margin:"0 auto",maxWidth:"100%"}}>
-      <svg viewBox={`0 0 ${TAM} ${TAM}`} style={{width:"100%",height:"100%",display:"block",overflow:"visible"}}>
-        <defs>
-          <radialGradient id="miolo" cx="50%" cy="45%" r="60%">
-            <stop offset="0%"  stopColor={C.card}/>
-            <stop offset="100%" stopColor={C.surface}/>
-          </radialGradient>
-        </defs>
+    <div style={{width:L,maxWidth:"100%",margin:"0 auto"}}>
+      <svg viewBox={`0 0 ${L} ${A}`} style={{width:"100%",display:"block",overflow:"visible"}}>
+        {/* trilho do arco */}
+        <path d={fatia(cx,cy,rExt,rInt,inicio,inicio+(360-ABERTURA))}
+          fill={C.surface} stroke={C.border} strokeWidth="1" opacity=".7"/>
 
-        <circle cx={cx} cy={cy} r={rInt-3} fill="url(#miolo)" stroke={C.border}/>
-        {N===0&&(
-          <circle cx={cx} cy={cy} r={(rExt+rInt)/2} fill="none" stroke={C.border}
-            strokeWidth={rExt-rInt} opacity=".45"/>
-        )}
-
-        {eventos.map((e,i)=>{
-          const passo=360/N, vao=N>1?2.6:0;
-          const a0=i*passo+vao/2, a1=(i+1)*passo-vao/2, meio=(a0+a1)/2;
-          const sel=i===selecionado;
+        {arranjo.map(({e,idx},i)=>{
+          const vao=2.2;
+          const a0=inicio+i*passo+vao/2, a1=inicio+(i+1)*passo-vao/2, meio=(a0+a1)/2;
+          const sel=idx===selecionado;
           const cor=corPorPrazo(diasAte(e.dtCom));
-          // a fatia escolhida sai um pouco do anel
-          const [dx,dy]=polar(0,0,sel?9:0,meio);
-          const [ix,iy]=polar(cx,cy,(rExt+rInt)/2+13,meio);
-          const [tx,ty]=polar(cx,cy,(rExt+rInt)/2-16,meio);
+          const [dx,dy]=polar(0,0,sel?12:0,meio);   // a escolhida sobe para fora
+          const flip=Math.abs(meio)>96;
           return(
             <g key={e.ticker+i} transform={`translate(${dx} ${dy})`}
-               onClick={()=>onSelecionar(i)} style={{cursor:"pointer"}}>
-              <path d={fatia(cx,cy,sel?rExt+8:rExt,rInt,a0,a1)}
-                fill={cor} opacity={sel?.95:.26}
-                stroke={sel?cor:"transparent"} strokeWidth="1"/>
-              {N<=10&&(
-                <>
-                  <g transform={`translate(${ix-13} ${iy-13})`} opacity={sel?1:.75} style={{pointerEvents:"none"}}>
-                    <Desenho tipo={tipoDesenho(e.seg)} cor={sel?"#06121F":cor} tam={26}/>
-                  </g>
-                  <text x={tx} y={ty-4} textAnchor="middle" dominantBaseline="middle" style={{pointerEvents:"none"}}
-                    fontSize="11.5" fontWeight="700" fill={sel?"#06121F":C.text}>{e.ticker}</text>
-                  <text x={tx} y={ty+9} textAnchor="middle" dominantBaseline="middle" style={{pointerEvents:"none"}}
-                    fontSize="9.5" fontWeight="600" fill={sel?"#06121F":C.sub} opacity={sel?.8:1}>
-                    R$ {fmt(e.valor)}
-                  </text>
-                </>
-              )}
+               onClick={()=>onSelecionar(idx)} style={{cursor:"pointer"}}>
+              {/* painel da fatia — o traço do mesmo tom arredonda os cantos */}
+              <path d={fatia(cx,cy,sel?rExt+6:rExt-3,rInt+3,a0,a1)}
+                fill={sel?C.hover:C.card} stroke={sel?C.hover:C.card}
+                strokeWidth="9" strokeLinejoin="round"/>
+              <path d={fatia(cx,cy,sel?rExt+6:rExt-3,rInt+3,a0,a1)}
+                fill={cor} opacity={sel?.16:.07} stroke={cor} strokeWidth="9"
+                strokeLinejoin="round" strokeOpacity={sel?.75:.16}/>
+
+              <g transform={`translate(${cx} ${cy}) rotate(${meio}) translate(0 ${-rMed}) ${flip?"rotate(180)":""}`}
+                 style={{pointerEvents:"none"}}>
+                <g transform="translate(-15 -32)">
+                  <Desenho tipo={tipoDesenho(e.seg)} cor={sel?cor:C.sub} tam={30}/>
+                </g>
+                <text y="6" textAnchor="middle" fontSize="12" fontWeight="700"
+                  fill={sel?C.text:C.sub}>{e.ticker}</text>
+                <text y="20" textAnchor="middle" fontSize="10" fontWeight="600" fill={cor}>
+                  R$ {fmt(e.valor)}
+                </text>
+                <text y="33" textAnchor="middle" fontSize="8.5" fill={C.muted}>
+                  {diasAte(e.dtCom)<0?"a caminho":diasAte(e.dtCom)===0?"data-com hoje":`em ${diasAte(e.dtCom)}d`}
+                </text>
+              </g>
             </g>
           );
         })}
-      </svg>
 
-      {/* card de destaque no meio */}
-      <div style={{
-        position:"absolute",top:"50%",left:"50%",transform:"translate(-50%,-50%)",
-        width:198,borderRadius:18,padding:"15px 15px 13px",textAlign:"center",
-        background:`linear-gradient(160deg, ${corSel}1F 0%, ${C.card} 55%)`,
-        border:`1px solid ${corSel}44`, boxShadow:`0 14px 30px #00000055`,
-      }}>
-        {!ev?(
-          <div style={{fontSize:12,color:C.muted,padding:"24px 0"}}>Nenhum provento a caminho</div>
-        ):(
-          <>
-            <div style={{display:"flex",justifyContent:"center",marginBottom:8}}>
-              <Tile seg={ev.seg} cor={corSel} tam={46}/>
-            </div>
-            <div style={{fontSize:9,fontWeight:800,letterSpacing:.5,color:corSel,marginBottom:4}}>
-              {dias<0?"PAGAMENTO A CAMINHO":dias===0?"ÚLTIMO DIA PARA COMPRAR":`FALTAM ${dias} DIA${dias===1?"":"S"}`}
-            </div>
-            <div style={{fontSize:21,fontWeight:800,lineHeight:1.1}}>{ev.ticker}</div>
-            <div style={{fontSize:10.5,color:C.sub,marginBottom:8,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{ev.nome}</div>
-            <div style={{fontSize:20,fontWeight:800,color:C.green,lineHeight:1.1}}>R$ {fmt(ev.valor)}</div>
-            <div style={{fontSize:9.5,color:C.muted,marginBottom:8}}>por cota</div>
-            <div style={{fontSize:10.5,color:C.sub,lineHeight:1.65,marginBottom:11}}>
-              data-com {ev.dataCom}<br/>pagamento {ev.pagamento||"a definir"}
-            </div>
-            <button onClick={()=>onNav("bolaneve")} style={{
-              width:"100%",padding:"10px",borderRadius:12,border:"none",
-              background:corSel,color:"#06121F",fontWeight:800,fontSize:12,
-              boxShadow:`0 8px 20px ${corSel}44`,
-            }}>BOLA DE NEVE →</button>
-          </>
-        )}
+        {/* miolo: pílula, ilustração e card de destaque */}
+        <foreignObject x={cx-116} y={cy-138} width="232" height="312">
+          <div xmlns="http://www.w3.org/1999/xhtml" style={{
+            display:"flex",flexDirection:"column",alignItems:"center",
+            fontFamily:C.font,color:C.text,textAlign:"center",
+          }}>
+            {!ev?(
+              <div style={{fontSize:12,color:C.muted,marginTop:120}}>Nenhum provento a caminho</div>
+            ):(
+              <>
+                <div style={{
+                  display:"inline-flex",alignItems:"center",gap:7,padding:"6px 15px",borderRadius:20,
+                  background:C.surface,border:`1px solid ${C.border}`,marginBottom:10,
+                }}>
+                  <span style={{
+                    width:15,height:15,borderRadius:"50%",background:C.yellow,
+                    display:"inline-flex",alignItems:"center",justifyContent:"center",
+                    fontSize:9,fontWeight:800,color:"#06121F",
+                  }}>R</span>
+                  <span style={{fontSize:14,fontWeight:800,color:C.green}}>R$ {fmt(ev.valor)}</span>
+                  <span style={{fontSize:10,color:C.muted}}>por cota</span>
+                </div>
+
+                <Tile seg={ev.seg} cor={corSel} tam={74} style={{marginBottom:10}}/>
+
+                <div style={{
+                  width:"100%",borderRadius:16,padding:"13px 14px",
+                  background:`linear-gradient(165deg, ${corSel}14 0%, ${C.card} 60%)`,
+                  border:`1px solid ${C.border}`,boxShadow:"0 14px 30px #00000055",
+                }}>
+                  <div style={{fontSize:18,fontWeight:800,lineHeight:1.15}}>{ev.ticker}</div>
+                  <div style={{fontSize:11,color:C.sub,marginBottom:7,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{ev.nome}</div>
+                  <div style={{fontSize:10.5,color:C.sub,lineHeight:1.6,marginBottom:10}}>
+                    {dias<0?"Data-com já passou. O pagamento":"Para receber, tenha a ação até"}<br/>
+                    <strong style={{color:corSel}}>
+                      {dias<0?`cai em ${ev.pagamento||"data a definir"}`:`${ev.dataCom}${dias===0?" (hoje)":` · em ${dias} dia${dias===1?"":"s"}`}`}
+                    </strong>
+                  </div>
+                  <button onClick={()=>onNav("bolaneve")} style={{
+                    width:"100%",padding:"9px",borderRadius:11,border:"none",fontFamily:C.font,
+                    background:C.blue,color:"#06121F",fontWeight:800,fontSize:11.5,cursor:"pointer",
+                    boxShadow:`0 8px 20px ${C.blue}44`,
+                  }}>LEVAR PARA A BOLA DE NEVE</button>
+                </div>
+              </>
+            )}
+          </div>
+        </foreignObject>
+      </svg>
+    </div>
+  );
+}
+
+// Título com linhas dos dois lados, como as faixas da referência
+function Faixa({titulo,children,style={}}){
+  return(
+    <div style={{marginTop:14,...style}}>
+      <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:12}}>
+        <div style={{flex:1,height:1,background:C.border}}/>
+        <div style={{fontSize:10,fontWeight:700,letterSpacing:1.2,color:C.muted}}>{titulo}</div>
+        <div style={{flex:1,height:1,background:C.border}}/>
       </div>
+      <div style={{display:"flex",gap:10,overflowX:"auto",paddingBottom:6,alignItems:"flex-end"}}>{children}</div>
+    </div>
+  );
+}
+
+// Card do item em destaque: maior e levemente inclinado, como na referência
+function CardDestaque({ev,cor}){
+  return(
+    <div style={{
+      width:150,flexShrink:0,borderRadius:18,padding:"14px 14px 15px",textAlign:"center",
+      background:`linear-gradient(170deg, ${cor}1F 0%, ${C.card} 65%)`,
+      border:`1px solid ${cor}66`,transform:"rotate(-4deg)",
+      boxShadow:`0 16px 32px #00000066, 0 0 0 1px ${cor}22`,marginRight:6,
+    }}>
+      <div style={{display:"flex",justifyContent:"center",marginBottom:9}}>
+        <Tile seg={ev.seg} cor={cor} tam={56}/>
+      </div>
+      <div style={{fontSize:13.5,fontWeight:800}}>{ev.ticker}</div>
+      <div style={{fontSize:10,color:C.muted,marginBottom:9}}>data-com {ev.dataCom}</div>
+      <div style={{
+        fontSize:12,fontWeight:800,color:"#06121F",background:cor,
+        padding:"5px 10px",borderRadius:20,
+      }}>R$ {fmt(ev.valor)}</div>
     </div>
   );
 }
 
 // Cartão pequeno das faixas de baixo
-function MiniCard({titulo,sub,valor,cor=C.green,ativo,onClick,seg}){
+function MiniCard({titulo,sub,valor,cor=C.green,ativo,onClick,seg,tam=46}){
   return(
     <div onClick={onClick} style={{
-      width:130,background:ativo?`linear-gradient(170deg, ${cor}1A 0%, ${C.card} 60%)`:C.card,
+      width:124,background:C.card,
       border:`1px solid ${ativo?cor+"77":C.border}`,borderRadius:16,
-      padding:"12px 13px",cursor:onClick?"pointer":"default",flexShrink:0,textAlign:"center",
-      boxShadow:ativo?`0 10px 22px ${cor}22`:"none",
+      padding:"12px 11px",cursor:onClick?"pointer":"default",flexShrink:0,textAlign:"center",
     }}>
       <div style={{display:"flex",justifyContent:"center",marginBottom:8}}>
-        <Tile seg={seg} cor={cor} tam={46}/>
+        <Tile seg={seg} cor={cor} tam={tam}/>
       </div>
       <div style={{fontSize:12.5,fontWeight:700}}>{titulo}</div>
       <div style={{fontSize:10,color:C.muted,marginBottom:8,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{sub}</div>
@@ -1107,15 +1148,28 @@ function MiniCard({titulo,sub,valor,cor=C.green,ativo,onClick,seg}){
   );
 }
 
-function Faixa({titulo,children}){
+// Miniatura do feed de anúncios
+function FeedItem({p}){
+  const cor = p.tipo==="JCP"?C.yellow:C.green;
   return(
-    <div style={{marginTop:18}}>
-      <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}>
-        <div style={{flex:1,height:1,background:C.border}}/>
-        <div style={{fontSize:10,fontWeight:700,letterSpacing:1,color:C.muted}}>{titulo}</div>
-        <div style={{flex:1,height:1,background:C.border}}/>
+    <div style={{
+      width:104,flexShrink:0,background:C.card,border:`1px solid ${C.border}`,
+      borderRadius:13,padding:"9px 9px 8px",textAlign:"center",
+    }}>
+      <div style={{display:"flex",justifyContent:"center",marginBottom:7}}>
+        <Tile seg={SETORES[p.ticker]?.seg} cor={cor} tam={34}/>
       </div>
-      <div style={{display:"flex",gap:10,overflowX:"auto",paddingBottom:4}}>{children}</div>
+      <div style={{fontSize:11,fontWeight:700}}>{p.ticker}</div>
+      <div style={{
+        marginTop:6,paddingTop:6,borderTop:`1px solid ${C.border}`,
+        display:"flex",alignItems:"center",justifyContent:"center",gap:5,
+      }}>
+        <span style={{
+          width:14,height:14,borderRadius:"50%",background:cor+"26",color:cor,
+          fontSize:7.5,fontWeight:800,display:"inline-flex",alignItems:"center",justifyContent:"center",
+        }}>{p.tipo==="JCP"?"J":"D"}</span>
+        <span style={{fontSize:10,color:C.sub}}>{p.valor}</span>
+      </div>
     </div>
   );
 }
@@ -1124,6 +1178,8 @@ function Dashboard({cadeia,carteira=[],onNav,marketData,gestores={},busca="",ext
   const [filtro,setFiltro] = useState("todos"); // todos|transmissao|distribuicao|carteira
   const [detalhe,setDetalhe] = useState(null);
   const [sel,setSel] = useState(0);
+  const [aporte,setAporte] = useState("100");
+  const [grupoAberto,setGrupoAberto] = useState(null);
   const {playAguarda,loading,recarregar:recarregarMercado} = marketData;
 
   const tickersCarteira = [...new Set(carteira.map(a=>a.ticker).filter(Boolean))];
@@ -1146,7 +1202,7 @@ function Dashboard({cadeia,carteira=[],onNav,marketData,gestores={},busca="",ext
   });
 
   // Eventos que entram no anel: os 8 mais próximos
-  const eventos = ordenados.filter(a=>a.proximo).map(a=>a.proximo).slice(0,8);
+  const eventos = ordenados.filter(a=>a.proximo).map(a=>a.proximo).slice(0,ARCO_MAX);
   const selSeguro = Math.min(sel, Math.max(eventos.length-1,0));
 
   // Quanto os proventos a caminho rendem para a carteira dele
@@ -1158,6 +1214,26 @@ function Dashboard({cadeia,carteira=[],onNav,marketData,gestores={},busca="",ext
 
   const hoje = new Date();
   const saudacao = hoje.getHours()<12 ? "Bom dia" : hoje.getHours()<18 ? "Boa tarde" : "Boa noite";
+  const evSel = eventos[selSeguro] || null;
+  const corDestaque = evSel ? corPorPrazo(diasAte(evSel.dtCom)) : C.blue;
+
+  // Com R$ X, quantas cotas dá para comprar do ativo escolhido e quanto ele paga
+  const ativoSel = evSel ? ativos.find(a=>a.ticker===evSel.ticker) : null;
+  const simulacao = (evSel && ativoSel?.preco)
+    ? (()=>{ const cotas=Math.floor((Number(aporte)||0)/ativoSel.preco);
+             return cotas>0?{ticker:evSel.ticker,cotas,recebe:cotas*evSel.valor}:null; })()
+    : null;
+
+  // Os quatro grupos do painel
+  const GRUPOS = [
+    {id:"transmissao", titulo:"Transmissão",   seg:["transmissao"],  cor:C.blue,   filtro:a=>a.seg.includes("transmissao")},
+    {id:"distribuicao",titulo:"Distribuição",  seg:["distribuicao"], cor:C.purple, filtro:a=>a.seg.includes("distribuicao")},
+    {id:"geracao",     titulo:"Geração",       seg:["geracao"],      cor:C.yellow, filtro:a=>a.seg.includes("geracao")},
+    {id:"carteira",    titulo:"Minha carteira",seg:[],               cor:C.green,  filtro:a=>tickersCarteira.includes(a.ticker)},
+  ];
+  const listaAberta = busc
+    ? ordenados
+    : grupoAberto ? ordenados.filter(GRUPOS.find(g=>g.id===grupoAberto).filtro) : [];
   const insidersRecentes = Object.values(gestores).filter(g=>g.recente);
   const alerta = eventos.find(e=>diasAte(e.dtCom)>=0 && diasAte(e.dtCom)<=2);
 
@@ -1206,73 +1282,213 @@ function Dashboard({cadeia,carteira=[],onNav,marketData,gestores={},busca="",ext
 
   return(
     <div className="page">
-      <div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,296px)",gap:18,alignItems:"start"}} className="painel">
+      {/* faixa de anúncios, no alto */}
+      <div style={{
+        display:"flex",alignItems:"center",gap:10,marginBottom:14,
+        padding:"8px 12px",borderRadius:14,background:C.surface,border:`1px solid ${C.border}`,
+        overflowX:"auto",
+      }}>
+        <span style={{fontSize:10,fontWeight:700,letterSpacing:.8,color:C.muted,flexShrink:0}}>ANUNCIADOS AGORA</span>
+        {loading&&<Spinner size={13}/>}
+        {!loading&&playAguarda.length===0&&<span style={{fontSize:11,color:C.muted}}>nada agora</span>}
+        {playAguarda.slice(0,10).map((p,i)=>(
+          <span key={i} style={{
+            display:"inline-flex",alignItems:"center",gap:6,flexShrink:0,
+            padding:"4px 10px",borderRadius:20,background:C.card,border:`1px solid ${C.border}`,
+          }}>
+            <span style={{fontSize:11,fontWeight:700}}>{p.ticker}</span>
+            <span style={{fontSize:10,color:p.tipo==="JCP"?C.yellow:C.green}}>{p.valor}</span>
+          </span>
+        ))}
+      </div>
+
+      <div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,292px)",gap:18,alignItems:"start"}} className="painel">
         {/* ── centro ───────────────────────────────────────────────── */}
         <div style={{minWidth:0}}>
-          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap",marginBottom:6}}>
-            <div>
-              <div style={{fontSize:17,fontWeight:800}}>{saudacao}{user?.name?`, ${user.name.split(" ")[0]}`:""}</div>
-              <div style={{fontSize:11.5,color:C.sub,marginTop:2}}>
-                {hoje.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}
-                {eventos.length>0&&` · ${eventos.length} provento${eventos.length===1?"":"s"} a caminho`}
+
+          {/* HERO */}
+          <div style={{
+            borderRadius:22,padding:"22px 24px 18px",marginBottom:16,
+            background:`radial-gradient(90% 120% at 100% 0%, ${corDestaque}1A 0%, transparent 55%), linear-gradient(180deg, ${C.surface} 0%, ${C.card} 100%)`,
+            border:`1px solid ${C.border}`,
+          }}>
+            <div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,400px)",gap:16,alignItems:"center"}} className="hero">
+              <div style={{minWidth:0}}>
+                <div style={{fontSize:11,fontWeight:700,letterSpacing:1,color:corDestaque,marginBottom:6}}>
+                  {saudacao.toUpperCase()}{user?.name?`, ${user.name.split(" ")[0].toUpperCase()}`:""}
+                </div>
+                <h1 style={{fontSize:34,fontWeight:800,lineHeight:1.05,letterSpacing:-.5}}>
+                  Bom dia com<br/>Dividendos
+                </h1>
+                <div style={{fontSize:12.5,color:C.sub,marginTop:9,lineHeight:1.6}}>
+                  {eventos.length>0
+                    ? <>Você tem <strong style={{color:C.text}}>{eventos.length} provento{eventos.length===1?"":"s"}</strong> a caminho,
+                        somando <strong style={{color:C.green}}>R$ {fmt(eventos.reduce((t,e)=>t+e.valor,0))}</strong> por cota.</>
+                    : carregando ? "Buscando os próximos pagamentos…" : "Nenhum provento anunciado para estes ativos."}
+                </div>
+
+                {/* simulador de aporte */}
+                <div style={{marginTop:16,maxWidth:380}}>
+                  <div style={{fontSize:11,color:C.sub,marginBottom:7}}>Simular aporte</div>
+                  <div style={{display:"flex",gap:7,flexWrap:"wrap",alignItems:"center"}}>
+                    <div style={{
+                      display:"flex",alignItems:"center",gap:7,padding:"8px 12px",borderRadius:11,
+                      background:C.bg,border:`1px solid ${C.border}`,flex:"1 1 130px",minWidth:120,
+                    }}>
+                      <span style={{fontSize:12,color:C.muted}}>R$</span>
+                      <input value={aporte} onChange={e=>setAporte(e.target.value.replace(/[^\d]/g,""))}
+                        inputMode="numeric"
+                        style={{flex:1,minWidth:0,border:"none",background:"transparent",color:C.text,fontSize:14,fontWeight:700,outline:"none"}}/>
+                    </div>
+                    {[50,100,500].map(v=>(
+                      <button key={v} onClick={()=>setAporte(String(v))} style={{
+                        padding:"8px 13px",borderRadius:11,fontSize:12,fontWeight:700,
+                        border:`1px solid ${String(v)===aporte?C.blue:C.border}`,
+                        background:String(v)===aporte?C.blueBg:C.card,
+                        color:String(v)===aporte?C.blue:C.sub,
+                      }}>{v}</button>
+                    ))}
+                  </div>
+                  <div style={{fontSize:11.5,color:C.sub,marginTop:9,lineHeight:1.6,minHeight:34}}>
+                    {simulacao
+                      ? <>Com R$ {fmt(Number(aporte)||0)} você compra <strong style={{color:C.text}}>{simulacao.cotas} cota{simulacao.cotas===1?"":"s"}</strong> de {simulacao.ticker} e recebe <strong style={{color:C.green}}>R$ {fmt(simulacao.recebe)}</strong> no próximo pagamento.</>
+                      : <span style={{color:C.muted}}>Escolha um ativo no anel para simular.</span>}
+                  </div>
+                </div>
+              </div>
+
+              <div style={{minWidth:0}}>
+                <Anel eventos={eventos} selecionado={selSeguro} onSelecionar={setSel} onNav={onNav}/>
               </div>
             </div>
-            <button onClick={()=>{recarregar();recarregarMercado();}} disabled={carregando||loading} style={{
-              padding:"8px 16px",borderRadius:20,border:`1px solid ${C.border}`,background:C.card,
-              color:carregando||loading?C.muted:C.text,fontSize:12,fontWeight:600,display:"flex",alignItems:"center",gap:7,
-            }}>{carregando||loading?<><Spinner/> Atualizando…</>:"🔄 Atualizar"}</button>
           </div>
 
-          <div style={{
-            background:`radial-gradient(120% 90% at 50% 0%, ${C.blue}12 0%, transparent 60%), ${C.surface}`,
-            border:`1px solid ${C.border}`,borderRadius:20,padding:"18px 18px 22px",
-          }}>
-            <Anel eventos={eventos} selecionado={selSeguro} onSelecionar={setSel} onNav={onNav}/>
-
-            <Faixa titulo="PRÓXIMOS PAGAMENTOS">
-              {eventos.length===0
-                ?<div style={{fontSize:12,color:C.muted,padding:"6px 2px"}}>
-                   {carregando?"Carregando…":"Nenhum provento anunciado para estes ativos."}
-                 </div>
-                :eventos.map((e,i)=>(
-                  <MiniCard key={e.ticker+i} titulo={e.ticker} sub={e.pagamento||"a definir"}
-                    valor={`R$ ${fmt(e.valor)}`} cor={corPorPrazo(diasAte(e.dtCom))} seg={e.seg}
-                    ativo={i===selSeguro} onClick={()=>setSel(i)}/>
-                ))}
-            </Faixa>
-
-            <Faixa titulo="ANUNCIADOS AGORA">
-              {loading
-                ?<div style={{padding:"6px 2px"}}><Spinner size={16}/></div>
-                :playAguarda.length===0
-                  ?<div style={{fontSize:12,color:C.muted,padding:"6px 2px"}}>Nada anunciado agora.</div>
-                  :playAguarda.slice(0,10).map((p,i)=>(
-                    <MiniCard key={i} titulo={p.ticker} sub={p.tipo} valor={p.valor}
-                      seg={SETORES[p.ticker]?.seg} cor={p.tipo==="JCP"?C.yellow:C.green}/>
-                  ))}
-            </Faixa>
-          </div>
-
-          {/* ── lista de ativos ─────────────────────────────────────── */}
-          <div style={{display:"flex",gap:8,margin:"18px 0 12px",flexWrap:"wrap",alignItems:"center"}}>
-            <Chip ativo={filtro==="todos"}        onClick={()=>setFiltro("todos")}>Todos</Chip>
-            <Chip ativo={filtro==="transmissao"}  onClick={()=>setFiltro("transmissao")}>Transmissão</Chip>
-            <Chip ativo={filtro==="distribuicao"} onClick={()=>setFiltro("distribuicao")}>Distribuição</Chip>
-            <Chip ativo={filtro==="carteira"}     onClick={()=>setFiltro("carteira")}>Minha carteira</Chip>
-            {busc&&<span style={{fontSize:11,color:C.muted}}>mostrando a busca "{busc}"</span>}
-          </div>
-
-          {ordenados.length===0?(
-            <Card style={{padding:30,textAlign:"center"}}>
-              <div style={{fontSize:13,color:C.sub}}>
-                {busc?`Nada encontrado para "${busc}".`
-                  :filtro==="carteira"?"Sua carteira está vazia. Adicione ativos na aba Carteira."
-                  :"Nenhum ativo neste filtro."}
+          {/* FAIXA DE ATIVOS, com o escolhido na moldura */}
+          {eventos.length>0&&(
+            <div style={{marginBottom:18}}>
+              <div style={{display:"flex",gap:10,overflowX:"auto",padding:"4px 2px 14px",alignItems:"stretch"}}>
+                {eventos.map((e,i)=>{
+                  const sel=i===selSeguro, cor=corPorPrazo(diasAte(e.dtCom));
+                  return(
+                    <div key={e.ticker+i} onClick={()=>setSel(i)} style={{position:"relative",flexShrink:0,cursor:"pointer"}}>
+                      <div style={{
+                        width:116,borderRadius:16,padding:"11px 10px 12px",textAlign:"center",
+                        background:sel?C.hover:C.card,
+                        border:`1px solid ${sel?cor+"88":C.border}`,
+                        boxShadow:sel?`0 0 0 3px ${cor}22, 0 12px 26px #00000055`:"none",
+                      }}>
+                        <div style={{display:"flex",justifyContent:"center",marginBottom:7}}>
+                          <Tile seg={e.seg} cor={cor} tam={44}/>
+                        </div>
+                        <div style={{fontSize:12,fontWeight:700}}>{e.ticker}</div>
+                        <div style={{fontSize:9.5,color:C.muted,marginBottom:7}}>{e.dataCom}</div>
+                        <div style={{fontSize:11,fontWeight:700,color:cor}}>R$ {fmt(e.valor)}</div>
+                      </div>
+                      {sel&&(
+                        <div style={{
+                          position:"absolute",left:"50%",bottom:-9,transform:"translateX(-50%)",
+                          width:0,height:0,borderLeft:"8px solid transparent",borderRight:"8px solid transparent",
+                          borderTop:`9px solid ${cor}`,
+                        }}/>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
-            </Card>
+            </div>
+          )}
+
+          {/* BUSCA OU GRUPO ABERTO: lista de cards */}
+          {(busc||grupoAberto)?(
+            <>
+              <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:12}}>
+                {grupoAberto&&!busc&&(
+                  <button onClick={()=>setGrupoAberto(null)} style={{
+                    padding:"7px 14px",borderRadius:20,border:`1px solid ${C.border}`,
+                    background:C.card,color:C.sub,fontSize:12,
+                  }}>← Voltar</button>
+                )}
+                <span style={{fontSize:13,fontWeight:700}}>
+                  {busc?`Busca por "${busc}"`:GRUPOS.find(g=>g.id===grupoAberto)?.titulo}
+                </span>
+                <span style={{fontSize:11,color:C.muted}}>{listaAberta.length} ativo{listaAberta.length===1?"":"s"}</span>
+              </div>
+              {listaAberta.length===0?(
+                <Card style={{padding:30,textAlign:"center"}}>
+                  <div style={{fontSize:13,color:C.sub}}>
+                    {busc?`Nada encontrado para "${busc}".`:"Nenhum ativo neste grupo."}
+                  </div>
+                </Card>
+              ):(
+                <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(228px,1fr))",gap:12}}>
+                  {listaAberta.map(a=><CardAtivo key={a.ticker} a={a} onClick={()=>setDetalhe(a.ticker)}/>)}
+                </div>
+              )}
+            </>
           ):(
-            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(228px,1fr))",gap:12}}>
-              {ordenados.map(a=><CardAtivo key={a.ticker} a={a} onClick={()=>setDetalhe(a.ticker)}/>)}
+            /* QUATRO COLUNAS POR GRUPO */
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(196px,1fr))",gap:12}}>
+              {GRUPOS.map(g=>{
+                const doGrupo = ordenados.filter(g.filtro);
+                const total12 = doGrupo.reduce((t,a)=>t+(a.pago12m||0),0);
+                const corG = g.cor;
+                return(
+                  <div key={g.id} style={{
+                    background:C.card,border:`1px solid ${C.border}`,borderRadius:18,padding:"14px 13px 12px",
+                    display:"flex",flexDirection:"column",
+                  }}>
+                    <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:11}}>
+                      <Tile seg={g.seg} cor={corG} tam={38}/>
+                      <div style={{minWidth:0}}>
+                        <div style={{fontSize:13,fontWeight:800}}>{g.titulo}</div>
+                        <div style={{fontSize:10,color:C.muted}}>{doGrupo.length} ativo{doGrupo.length===1?"":"s"}</div>
+                      </div>
+                    </div>
+
+                    <button onClick={()=>setGrupoAberto(g.id)} disabled={doGrupo.length===0} style={{
+                      width:"100%",padding:"9px",borderRadius:11,border:"none",marginBottom:11,
+                      background:doGrupo.length?C.blue:C.border,color:doGrupo.length?"#06121F":C.muted,
+                      fontWeight:800,fontSize:11.5,
+                    }}>VER ATIVOS</button>
+
+                    <div style={{
+                      display:"flex",justifyContent:"space-between",fontSize:10.5,color:C.sub,
+                      paddingBottom:9,marginBottom:4,borderBottom:`1px solid ${C.border}`,
+                    }}>
+                      <span>12 meses</span>
+                      <span style={{fontWeight:700,color:C.text}}>R$ {fmt(total12)}/cota</span>
+                    </div>
+
+                    {doGrupo.length===0
+                      ?<div style={{fontSize:11,color:C.muted,padding:"10px 0"}}>
+                         {g.id==="carteira"?"Carteira vazia.":"Sem ativos."}
+                       </div>
+                      :doGrupo.slice(0,5).map((a,i)=>{
+                        const p=a.proximo, cor=p?corPorPrazo(diasAte(p.dtCom)):C.muted;
+                        const destaque=i===0&&!!p;
+                        return(
+                          <div key={a.ticker} onClick={()=>setDetalhe(a.ticker)} style={{
+                            display:"flex",alignItems:"center",gap:8,padding:"7px 8px",marginTop:3,
+                            borderRadius:9,cursor:"pointer",
+                            background:destaque?cor+"12":"transparent",
+                            borderLeft:`3px solid ${destaque?cor:"transparent"}`,
+                          }}>
+                            <div style={{
+                              width:22,height:22,borderRadius:"50%",flexShrink:0,background:C.surface,
+                              border:`1px solid ${C.border}`,display:"flex",alignItems:"center",justifyContent:"center",
+                            }}>
+                              <Desenho tipo={tipoDesenho(a.seg)} cor={cor} tam={15}/>
+                            </div>
+                            <span style={{fontSize:11.5,fontWeight:700,flex:1,minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{a.ticker}</span>
+                            <span style={{fontSize:11,fontWeight:700,color:p?cor:C.muted}}>
+                              {p?`R$ ${fmt(p.valor)}`:"—"}
+                            </span>
+                          </div>
+                        );
+                      })}
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
@@ -1297,7 +1513,13 @@ function Dashboard({cadeia,carteira=[],onNav,marketData,gestores={},busca="",ext
           <Card style={{padding:16}}>
             <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}}>
               <div style={{fontSize:13,fontWeight:700}}>Atividade</div>
-              <LiveDot/>
+              <div style={{display:"flex",alignItems:"center",gap:8}}>
+                <button onClick={()=>{recarregar();recarregarMercado();}} disabled={carregando||loading} title="Atualizar"
+                  style={{border:"none",background:"transparent",color:C.sub,fontSize:13}}>
+                  {carregando||loading?<Spinner size={13}/>:"🔄"}
+                </button>
+                <LiveDot/>
+              </div>
             </div>
 
             <div style={{fontSize:10,fontWeight:700,color:C.muted,letterSpacing:.6,marginBottom:8}}>INSIDERS</div>
