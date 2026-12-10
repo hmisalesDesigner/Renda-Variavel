@@ -2488,11 +2488,11 @@ export default function App(){
     return()=>clearTimeout(t);
   },[carteira,cadeia,pronto]);
 
+  const [aReceber,setAReceber] = useState(0);
+
   if(authState!=="ok") return <><style>{css}</style><LoginScreen authState={authState} signIn={signIn}/></>;
 
   const Page = PAGES[page];
-
-  const [aReceber,setAReceber] = useState(0);
 
   // se o texto buscado parece um ticker, o painel também vai buscar esse ativo
   const extras = /^[A-Z]{4}\d{1,2}$/.test(busca.trim()) ? [busca.trim()] : [];
